@@ -1115,7 +1115,7 @@
                 }, false);
 
                 var scene = new THREE.Scene();
-                scene.fog = new THREE.FogExp2(0x060b16, 0.0115);
+                scene.fog = new THREE.FogExp2(0x060b16, 0.0068);
 
                 var camera = new THREE.PerspectiveCamera(44, window.innerWidth / Math.max(1, window.innerHeight), 0.2, 260);
 
@@ -2108,13 +2108,13 @@
 
                     /* 효과 강조에 맞춰 카메라 거리·고도가 부드럽게 호흡 */
                     var isPortrait = viewH > viewW;
-                    var baseDist = isPortrait ? 31.0 : 25.5;
-                    var baseElev = isPortrait ? 10.0 : 9.4;
-                    var baseTargetY = isPortrait ? 8.2 : 8.4;
+                    var baseDist = isPortrait ? 50.0 : 42.0;
+                    var baseElev = isPortrait ? 20.0 : 17.5;
+                    var baseTargetY = isPortrait ? 7.5 : 7.5;
 
-                    var camDist = baseDist + wSearch * 6.5 - wSeb * 2.8 - wSafe * 2.2;
-                    var camElev = baseElev + Math.sin(elapsed * 0.28) * 1.3 + wSearch * 9.5 + wSeb * 2.0 - wSafe * 2.8;
-                    var targetY = baseTargetY + wSeb * 1.4 - wSafe * 2.2 - wSearch * 1.4;
+                    var camDist = baseDist + wSearch * 8.0 - wSeb * 4.5 - wSafe * 3.5;
+                    var camElev = baseElev + Math.sin(elapsed * 0.28) * 1.4 + wSearch * 11.0 + wSeb * 2.2 - wSafe * 3.2;
+                    var targetY = baseTargetY + wSeb * 1.6 - wSafe * 2.2 - wSearch * 1.2;
 
                     var finalYaw = 0.62 + orbit.autoYaw + orbit.userYaw + orbit.hoverX * 0.12;
                     var horizDist = camDist * Math.cos(orbit.userPitch);
@@ -2407,9 +2407,9 @@
                     }
                     updateEffectWeights(elapsed, 0.016);
                     var isPortrait = h > w;
-                    var camDist = (isPortrait ? 31.0 : 25.5) + effectState.wSearch * 6.5 - effectState.wSeb * 2.8;
-                    var camElev = (isPortrait ? 10.0 : 9.4) + Math.sin(elapsed * 0.28) * 1.2 + effectState.wSearch * 8.5 - effectState.wSafe * 2.4;
-                    var targetY = 8.2 + effectState.wSeb * 1.2 - effectState.wSafe * 2.0;
+                    var camDist = (isPortrait ? 50.0 : 42.0) + effectState.wSearch * 8.0 - effectState.wSeb * 4.5;
+                    var camElev = (isPortrait ? 20.0 : 17.5) + Math.sin(elapsed * 0.28) * 1.2 + effectState.wSearch * 9.5 - effectState.wSafe * 2.8;
+                    var targetY = 7.5 + effectState.wSeb * 1.4 - effectState.wSafe * 2.0;
                     var yaw = 0.62 + orbit.autoYaw + orbit.userYaw;
                     var cx = w * 0.5;
                     var cy = h * 0.52;
@@ -2523,4 +2523,4 @@
         })();
     </script>
 </body>
-    </html>
+</html>
