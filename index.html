@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="google-site-verification" content="ibn3u4w0CrE6g-7Ac6ueoM-mi-aoKiIvbdJEJjc_pFM" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="퍼드는 화재수신기 원격제어(SEB 시스템), 산업안전 관리(세이프링크), 정부 질의회신 통합검색을 제공하는 안전관리 IT 기업입니다.">
     <meta name="keywords" content="퍼드, FERD, 화재수신기, 화재수신기 원격관제, 화재수신기 원격제어, 비화재보, 소방컨설팅, 셉시스템, SEB, 세이프링크, 소방법, 산업안전보건법, 전기설비규정, KEC, 기계설비법, 공동주택관리법, 건축법(피난방화) 정부 질의회신, 안전관리 플랫폼">
     <title>퍼드 | 화재수신기 원격제어, 안전관리 IT 플랫폼, 소방·피난방화 컨설팅</title>
@@ -14,51 +14,422 @@
             src: url('NexonLv2Gothic.ttf') format('truetype');
             font-weight: normal; font-style: normal;
         }
+
+        :root {
+            --bg-void: #04070e;
+            --accent: #e53e3e;
+            --accent-bright: #ff5555;
+            --glass-bg: linear-gradient(155deg, rgba(12, 18, 30, 0.56) 0%, rgba(6, 10, 18, 0.72) 100%);
+            --glass-bg-hover: linear-gradient(155deg, rgba(18, 26, 44, 0.72) 0%, rgba(8, 13, 24, 0.86) 100%);
+            --glass-border: rgba(255, 255, 255, 0.16);
+            --text-main: #f8fafc;
+            --text-sub: #e2e8f0;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'NexonLv2Gothic', sans-serif; line-height: 1.6; color: #e2e8f0; background-color: #0a0a0a; display: flex; flex-direction: column; min-height: 100vh; }
+        html { background-color: var(--bg-void); }
+        body {
+            font-family: 'NexonLv2Gothic', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            line-height: 1.6;
+            color: var(--text-main);
+            background-color: var(--bg-void);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            cursor: grab;
+        }
+        body.is-dragging {
+            cursor: grabbing;
+            user-select: none;
+            -webkit-user-select: none;
+        }
         a { text-decoration: none; color: inherit; }
         h1, h2 { color: #ffffff; font-weight: 700; word-break: keep-all; }
-        p { color: #a0aec0; margin-bottom: 1rem; word-break: keep-all; }
+        p { color: var(--text-sub); margin-bottom: 1rem; word-break: keep-all; }
 
-        .hero-container { position: relative; flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; background-color: #0a0a0a; padding: 4rem 0; }
-        .hero-content { position: relative; z-index: 2; width: 100%; max-width: 1200px; padding: 0 2rem; text-align: center; }
+        /* 고정 풀스크린 3D 스마트 빌딩 무대 */
+        #ferd-scene-3d {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 3D 빌딩을 가리지 않으면서 글자 가독성을 확보하는 비네팅 */
+        .scene-vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 78% 60% at 50% 45%, rgba(4, 7, 14, 0.18) 0%, rgba(4, 7, 14, 0.48) 72%, rgba(3, 5, 10, 0.72) 100%),
+                linear-gradient(to bottom, rgba(4, 7, 14, 0.45) 0%, rgba(4, 7, 14, 0.12) 45%, rgba(4, 7, 14, 0.5) 100%);
+        }
+
+        /* 360도 드래그 회전 안내 배지 */
+        .orbit-hint {
+            position: fixed;
+            right: 1.25rem;
+            bottom: calc(1.25rem + env(safe-area-inset-bottom));
+            z-index: 20;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.42rem;
+            padding: 0.44rem 0.82rem;
+            border-radius: 999px;
+            background: rgba(10, 15, 26, 0.54);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: rgba(241, 245, 249, 0.9);
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            pointer-events: none;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+        .orbit-hint svg {
+            width: 15px;
+            height: 15px;
+            stroke: var(--accent-bright);
+            animation: orbitNudge 2.4s ease-in-out infinite;
+        }
+        .orbit-hint.is-interacted { opacity: 0.28; }
+        .orbit-hint.is-hidden { opacity: 0; transform: translateY(10px); }
+
+        /* 히어로 영역 (원본 세로 간격 유지) */
+        .hero-container {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            padding: 4rem 0;
+            pointer-events: none;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 2rem;
+            text-align: center;
+            pointer-events: none;
+        }
         .hero-logo { width: 280px; margin: 0 auto 0.5rem auto; display: block; cursor: pointer; }
-        .hero-content > h1 { font-size: 1.rem; margin-bottom: 3rem; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
 
-        .hero-boxes { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; }
-        .hero-box { flex: 1; min-width: 300px; padding: 3rem 2rem; background: rgba(20, 20, 20, 0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; }
-        .hero-box h2 { font-size: 1.5rem; margin-bottom: 1rem; color: #fff; }
-        .hero-box p { color: #cbd5e0; font-size: 1.15rem; margin-bottom: 2rem; min-height: 50px; }
+        .hero-content > h1 {
+            position: relative;
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            font-weight: 700;
+            line-height: 1.72;
+            letter-spacing: 0.02em;
+            color: #f1f5f9;
+            margin-bottom: 3rem;
+            padding-top: 1rem;
+            padding-bottom: 1.2rem;
+            text-shadow:
+                0 3px 16px rgba(0, 0, 0, 0.95),
+                0 8px 34px rgba(0, 0, 0, 0.88),
+                0 0 24px rgba(229, 62, 62, 0.22);
+        }
+        .hero-content > h1::first-line {
+            font-size: clamp(2.2rem, 5.2vw, 3.85rem);
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: 0.12em;
+            color: #ffffff;
+        }
+        .hero-content > h1::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 54px;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
+            box-shadow: 0 0 12px rgba(255, 85, 85, 0.92);
+        }
+        .hero-content > h1::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 132px;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34) 24%, var(--accent) 50%, rgba(255, 255, 255, 0.34) 76%, transparent);
+            box-shadow: 0 0 16px rgba(229, 62, 62, 0.78);
+        }
 
-        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.6rem 2rem; font-size: 1.1rem; font-weight: bold; border-radius: 5px; cursor: pointer; transition: all 0.3s ease; text-align: center; font-family: 'NexonLv2Gothic', sans-serif; line-height: 1.6; }
-        .btn-primary { background-color: #e53e3e; color: #fff; border: none; }
-        .btn-primary:hover { background-color: #c53030; }
+        /* 3개 서비스 박스 (원본 가로 3열 / gap: 2rem / padding: 3rem 2rem 유지) */
+        .hero-boxes {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            pointer-events: none;
+        }
+        .hero-box {
+            --panel-accent: #ff4d4d;
+            --panel-glow: rgba(229, 62, 62, 0.38);
+            pointer-events: auto;
+            position: relative;
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 3rem 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(11px);
+            -webkit-backdrop-filter: blur(11px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            cursor: default;
+            box-shadow:
+                0 22px 48px -18px rgba(0, 0, 0, 0.85),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        background 0.3s ease,
+                        border-color 0.3s ease,
+                        box-shadow 0.32s ease;
+        }
+        .hero-box.theme-seb { --panel-accent: #ff4d4d; --panel-glow: rgba(229, 62, 62, 0.45); }
+        .hero-box.theme-safe { --panel-accent: #f59e0b; --panel-glow: rgba(245, 158, 11, 0.4); }
+        .hero-box.theme-consult { --panel-accent: #38bdf8; --panel-glow: rgba(56, 189, 248, 0.4); }
+
+        .hero-box::before {
+            content: "";
+            position: absolute;
+            top: -1px;
+            left: 16%;
+            right: 16%;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5) 20%, var(--panel-accent) 50%, rgba(255, 255, 255, 0.5) 80%, transparent);
+            opacity: 0.8;
+            transition: left 0.3s ease, right 0.3s ease, opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .hero-box:hover,
+        .hero-box.is-effect-active {
+            background: var(--glass-bg-hover);
+            border-color: rgba(255, 255, 255, 0.32);
+            transform: translateY(-5px);
+            box-shadow:
+                0 30px 62px -18px rgba(0, 0, 0, 0.92),
+                0 0 38px -12px var(--panel-glow),
+                inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        .hero-box:hover::before,
+        .hero-box.is-effect-active::before {
+            left: 8%;
+            right: 8%;
+            opacity: 1;
+            box-shadow: 0 0 14px var(--panel-accent);
+        }
+        .hero-box h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #ffffff;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.82);
+        }
+        .hero-box p {
+            color: #e2e8f0;
+            font-size: 1.15rem;
+            margin-bottom: 2rem;
+            min-height: 50px;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.78);
+        }
+
+        /* CTA 버튼 */
+        .btn {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: auto;
+            padding: 0.6rem 2rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.28s ease;
+            text-align: center;
+            font-family: 'NexonLv2Gothic', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            line-height: 1.6;
+        }
+        .btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -135%;
+            width: 72%;
+            height: 100%;
+            background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.34) 50%, transparent 100%);
+            transition: left 0.5s ease;
+            pointer-events: none;
+        }
+        .btn:hover::before { left: 145%; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ef4444 0%, #e53e3e 55%, #c53030 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 175, 175, 0.28);
+            box-shadow: 0 10px 24px -8px rgba(229, 62, 62, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #f85757 0%, #e53e3e 55%, #b91c1c 100%);
+            box-shadow: 0 14px 30px -6px rgba(229, 62, 62, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+            transform: translateY(-1px);
+        }
+        .btn-primary:active { transform: scale(0.97); }
         .btn-secondary { background-color: transparent; color: #fff; border: 2px solid #fff; }
         .btn-secondary:hover { background-color: #fff; color: #1a202c; }
+        .btn-outline { background-color: #1a202c; color: #e2e8f0; border: 1px solid #4a5568; border-radius: 30px; }
+        .btn-outline:hover { background-color: #2d3748; color: #fff; border-color: #e53e3e; }
 
-        footer { background: #ffffff; border-top: 1px solid #e2e8f0; padding: 0.4rem 0.8rem; margin-top: auto; }
+        /* 질의회신 통합검색 박스 (원본 상단 간격 margin-top: 3.5rem 유지) */
+        .search-wrap {
+            margin-top: 3.5rem;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .search-card {
+            pointer-events: auto;
+            position: relative;
+            max-width: 760px;
+            width: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(11px);
+            -webkit-backdrop-filter: blur(11px);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 1.3rem 1.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow:
+                0 20px 44px -18px rgba(0, 0, 0, 0.85),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: transform 0.28s ease, background 0.28s ease, border-color 0.28s ease, box-shadow 0.3s ease;
+        }
+        .search-card::before {
+            content: "";
+            position: absolute;
+            top: -1px;
+            left: 18%;
+            right: 18%;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, #38bdf8 22%, #ff5555 50%, #38bdf8 78%, transparent);
+            opacity: 0.78;
+            transition: left 0.3s ease, right 0.3s ease, opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .search-card:hover,
+        .search-card.is-effect-active {
+            background: var(--glass-bg-hover);
+            border-color: rgba(255, 95, 95, 0.62);
+            transform: translateY(-3px);
+            box-shadow:
+                0 26px 56px -16px rgba(0, 0, 0, 0.92),
+                0 0 34px -12px rgba(56, 189, 248, 0.38),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .search-card:hover::before,
+        .search-card.is-effect-active::before {
+            left: 8%;
+            right: 8%;
+            opacity: 1;
+        }
+        .search-card-inner {
+            text-align: center;
+            width: 100%;
+        }
+        .search-card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 0.3rem;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+        .search-card p {
+            margin: 0;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.78);
+        }
+
+        /* 푸터 (기존 화이트 톤 & 구조 유지) */
+        footer {
+            position: relative;
+            z-index: 10;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            padding: 0.4rem 0.8rem calc(0.4rem + env(safe-area-inset-bottom));
+            margin-top: auto;
+            cursor: default;
+        }
         .footer-grid { max-width: 1200px; margin: 0 auto; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 2rem; }
         .footer-item { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
         .footer-info p { white-space: nowrap; }
         .footer-info p:first-child { color: #718096; font-size: 0.65rem; margin-bottom: 0; text-align: left; }
         .footer-info p:last-child { color: #1a202c; font-size: 0.85rem; font-weight: bold; margin-bottom: 0; text-align: left; }
 
-        /* 질의회신 버튼용 신규 디자인 */
-        .btn-outline { background-color: #1a202c; color: #e2e8f0; border: 1px solid #4a5568; border-radius: 30px; }
-        .btn-outline:hover { background-color: #2d3748; color: #fff; border-color: #e53e3e; }
-        .search-card:hover { background:#202b38 !important; border-color:#556274 !important; }
+        @keyframes orbitNudge {
+            0%, 100% { transform: translateX(-2px); }
+            50% { transform: translateX(2px); }
+        }
 
-        /* 모바일 기기 최적화 (반응형) */
+        /* 모바일 기기 최적화 (원본 세로 간격·패딩 유지) */
         @media (max-width: 768px) {
-            .hero-content > h1 { font-size: 1.6rem; margin-bottom: 2rem; }
-            .hero-box { padding: 2rem 1.5rem; min-width: 100%; }
+            .hero-content > h1 { font-size: 1.05rem; margin-bottom: 2rem; }
+            .hero-content > h1::first-line { font-size: 2.15rem; letter-spacing: 0.08em; }
+            .hero-box {
+                padding: 2rem 1.5rem;
+                min-width: 100%;
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+            .search-card {
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+            .orbit-hint {
+                right: 0.85rem;
+                bottom: calc(0.85rem + env(safe-area-inset-bottom));
+                padding: 0.36rem 0.66rem;
+                font-size: 0.68rem;
+            }
             .footer-grid { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
             .footer-grid .footer-item:first-child { flex-direction: column !important; align-items: flex-start !important; gap: 0.2rem !important; }
             .footer-grid .footer-item img { height: 50px !important; margin: 0 !important; margin-left: -18px !important; }
         }
 
+        @media (prefers-reduced-motion: reduce) {
+            .orbit-hint svg { animation: none; }
+            .hero-box, .search-card, .btn { transition: none; }
+        }
+
         /* 관리자 조회수 통계 팝업 디자인 */
-        .stats-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center; }
+        .stats-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center; cursor: default; }
         .stats-content { background: #ffffff; padding: 2.5rem 1.5rem; border-radius: 12px; width: 90%; max-width: 600px; text-align: center; color: #1a202c; border-top: 5px solid #e53e3e; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
         .stats-content h2 { color: #1a202c; margin-bottom: 1.5rem; font-size: 1.5rem; }
         .stats-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
@@ -70,49 +441,54 @@
     </style>
 </head>
 <body>
+    <canvas id="ferd-scene-3d" aria-hidden="true"></canvas>
+    <div class="scene-vignette" aria-hidden="true"></div>
+
+    <div class="orbit-hint" id="orbitHint" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 8l-4 4 4 4"></path>
+            <path d="M17 8l4 4-4 4"></path>
+            <path d="M3 12h18"></path>
+        </svg>
+        <span>360°</span>
+    </div>
+
     <section class="hero-container">
         <div class="hero-content">
             <h1>퍼드(FERD)<br>'소방·안전 IT 플랫폼, 소방 컨설팅 전문기업'</h1>
 
             <div class="hero-boxes">
-                <div class="hero-box">
+                <div class="hero-box theme-seb" data-effect="1">
                     <h2>셉(SEB) 시스템</h2>
                     <p>App 설치 없이 문자로 끝내는<br>합법적인 화재수신기 무인 원격제어 솔루션</p>
                     <a href="seb-system.html" class="btn btn-primary">자세히 알아보기</a>
                 </div>
 
-                <div class="hero-box">
+                <div class="hero-box theme-safe" data-effect="2">
                     <h2>세이프링크</h2>
                     <p>현장에 부착된 QR, NFC 태그를 통해<br>종사자 의견청취, 작업중지, 아차사고 접수·관리</p>
                     <button class="btn btn-primary" onclick="trackSafeLinkClick(); alert('서비스 리뉴얼 중입니다. 곧 새로운 모습으로 찾아뵙겠습니다.')">자세히 알아보기</button>
                 </div>
 
-                <div class="hero-box">
+                <div class="hero-box theme-consult" data-effect="3">
                     <h2>소방 컨설팅</h2>
                     <p>소방, 피난방화 등 적법성 검토와<br>관련 시설의 개선, 투자 등에 대한 컨설팅<br>레포트 제출</p>
                     <a href="consulting.html" class="btn btn-primary">자세히 알아보기</a>
                 </div>
             </div>
 
-            <div style="margin-top: 3.5rem; display: flex; justify-content: center;">
-    <a href="qa-search.html" class="search-card" style="max-width: 760px; width: 100%; background: #1a202c; border: 1px solid #4a5568; border-radius: 14px; padding: 1.3rem 1.8rem; display: flex; justify-content: space-between; align-items: center; transition: all 0.25s ease;">
-
-        <div style="text-align: center; width: 100%;">
-            <h2 style="font-size: 1.25rem; margin-bottom: 0.3rem;">
-                🔍 관련 법령 질의회신 통합검색
-            </h2>
-
-            <p style="margin: 0; color: #cbd5e0; font-size: 0.95rem;">
-                소방, 산업안전, 전기(KEC), 기계, 공동주택, 피난방화 관련 법령의 정부 질의회신을 쉽고 빠르게 검색해 보세요.
-            </p>
-        </div>
-
-    </a>
-</div>
+            <div class="search-wrap">
+                <a href="qa-search.html" class="search-card" data-effect="4">
+                    <div class="search-card-inner">
+                        <h2>🔍 관련 법령 질의회신 통합검색</h2>
+                        <p>소방, 산업안전, 전기(KEC), 기계, 공동주택, 피난방화 관련 법령의 정부 질의회신을 쉽고 빠르게 검색해 보세요.</p>
+                    </div>
+                </a>
+            </div>
         </div>
     </section>
 
-    <footer>
+    <footer id="siteFooter">
         <div class="footer-grid">
             <div class="footer-item" style="flex-direction: row; align-items: center; gap: 1.5rem;"><img src="logo1.png" alt="FERD 로고" style="height: 70px; cursor: pointer;" onclick="checkAdminPassword()"><div class="footer-info"><p>company</p><p>퍼드 (FERD)</p></div></div>
             <div class="footer-item"><div class="footer-info"><p>address</p><p>대구 수성구 청수로 15 3층</p></div></div>
@@ -248,5 +624,1903 @@
             });
         }
     </script>
+
+    <!-- 3D 스마트 빌딩 배경 & 자동 순환/카드 연동 스크립트 (기존 Firebase 스크립트와 완전 분리) -->
+    <script>
+        (function () {
+            'use strict';
+
+            var canvas = document.getElementById('ferd-scene-3d');
+            if (!canvas) return;
+
+            var orbitHint = document.getElementById('orbitHint');
+            var footerEl = document.getElementById('siteFooter');
+            var effectCards = Array.prototype.slice.call(document.querySelectorAll('[data-effect]'));
+            var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var isPageVisible = true;
+
+            /* 4가지 3D 효과 자동 순환 + 카드 호버/터치 즉시 강조 */
+            var effectState = {
+                locked: 0,
+                lockUntil: 0,
+                wSeb: 0,
+                wSafe: 0,
+                wConsult: 0,
+                wSearch: 0,
+                highlighted: 0
+            };
+
+            function setCardHighlight(idx) {
+                if (effectState.highlighted === idx) return;
+                effectState.highlighted = idx;
+                effectCards.forEach(function (card) {
+                    var val = parseInt(card.getAttribute('data-effect'), 10);
+                    card.classList.toggle('is-effect-active', val === idx && effectState.locked === idx);
+                });
+            }
+
+            effectCards.forEach(function (card) {
+                var idx = parseInt(card.getAttribute('data-effect'), 10);
+                card.addEventListener('mouseenter', function () {
+                    effectState.locked = idx;
+                    effectState.lockUntil = Infinity;
+                    setCardHighlight(idx);
+                });
+                card.addEventListener('mouseleave', function () {
+                    if (effectState.locked === idx) {
+                        effectState.locked = 0;
+                        effectState.lockUntil = 0;
+                        setCardHighlight(0);
+                    }
+                });
+                card.addEventListener('touchstart', function () {
+                    effectState.locked = idx;
+                    effectState.lockUntil = performance.now() + 4500;
+                    setCardHighlight(idx);
+                }, { passive: true });
+                card.addEventListener('focusin', function () {
+                    effectState.locked = idx;
+                    effectState.lockUntil = Infinity;
+                    setCardHighlight(idx);
+                });
+                card.addEventListener('focusout', function () {
+                    if (effectState.locked === idx) {
+                        effectState.locked = 0;
+                        effectState.lockUntil = 0;
+                        setCardHighlight(0);
+                    }
+                });
+            });
+
+            /* 사용자 360도 드래그 관성 + 커서 미세 패럴랙스 */
+            var orbit = {
+                userYaw: 0,
+                velYaw: 0,
+                userPitch: 0,
+                targetPitch: 0,
+                autoYaw: 0,
+                hoverX: 0,
+                hoverY: 0,
+                hoverTargetX: 0,
+                hoverTargetY: 0,
+                interacted: false
+            };
+
+            function markInteracted() {
+                if (orbit.interacted) return;
+                orbit.interacted = true;
+                if (orbitHint) orbitHint.classList.add('is-interacted');
+            }
+
+            function isInteractiveTarget(el) {
+                if (!el || !el.closest) return false;
+                return Boolean(el.closest('a, button, input, .stats-modal, footer'));
+            }
+
+            /* PC 마우스 드래그로 360도 회전 */
+            var mouseDrag = { active: false, lastX: 0, lastY: 0 };
+            window.addEventListener('mousedown', function (e) {
+                if (e.button !== 0 || isInteractiveTarget(e.target)) return;
+                mouseDrag.active = true;
+                mouseDrag.lastX = e.clientX;
+                mouseDrag.lastY = e.clientY;
+                document.body.classList.add('is-dragging');
+            });
+            window.addEventListener('mousemove', function (e) {
+                var w = Math.max(1, window.innerWidth);
+                var h = Math.max(1, window.innerHeight);
+                orbit.hoverTargetX = (e.clientX / w) * 2 - 1;
+                orbit.hoverTargetY = (e.clientY / h) * 2 - 1;
+
+                if (!mouseDrag.active) return;
+                var dx = e.clientX - mouseDrag.lastX;
+                var dy = e.clientY - mouseDrag.lastY;
+                mouseDrag.lastX = e.clientX;
+                mouseDrag.lastY = e.clientY;
+
+                var yawDelta = -dx * 0.0062;
+                orbit.userYaw += yawDelta;
+                orbit.velYaw = yawDelta;
+                orbit.targetPitch = clamp(orbit.targetPitch + dy * 0.0028, -0.26, 0.34);
+                if (Math.abs(dx) > 1.5) markInteracted();
+            }, { passive: true });
+            window.addEventListener('mouseup', function () {
+                mouseDrag.active = false;
+                document.body.classList.remove('is-dragging');
+            });
+
+            /* 모바일 터치: 가로 드래그는 360도 회전, 세로 드래그는 자연스러운 스크롤 유지 */
+            var touchDrag = { active: false, mode: 'none', startX: 0, startY: 0, lastX: 0, lastY: 0 };
+            window.addEventListener('touchstart', function (e) {
+                if (!e.touches || e.touches.length !== 1 || isInteractiveTarget(e.target)) {
+                    touchDrag.active = false;
+                    return;
+                }
+                touchDrag.active = true;
+                touchDrag.mode = 'none';
+                touchDrag.startX = touchDrag.lastX = e.touches[0].clientX;
+                touchDrag.startY = touchDrag.lastY = e.touches[0].clientY;
+            }, { passive: true });
+
+            window.addEventListener('touchmove', function (e) {
+                if (!touchDrag.active || !e.touches || e.touches.length !== 1) return;
+                var cx = e.touches[0].clientX;
+                var cy = e.touches[0].clientY;
+
+                if (touchDrag.mode === 'none') {
+                    var totalX = Math.abs(cx - touchDrag.startX);
+                    var totalY = Math.abs(cy - touchDrag.startY);
+                    if (totalX < 7 && totalY < 7) return;
+                    touchDrag.mode = totalX > totalY * 1.15 ? 'orbit' : 'scroll';
+                }
+
+                if (touchDrag.mode === 'orbit') {
+                    var dx = cx - touchDrag.lastX;
+                    var dy = cy - touchDrag.lastY;
+                    touchDrag.lastX = cx;
+                    touchDrag.lastY = cy;
+                    var yawDelta = -dx * 0.0085;
+                    orbit.userYaw += yawDelta;
+                    orbit.velYaw = yawDelta;
+                    orbit.targetPitch = clamp(orbit.targetPitch + dy * 0.0022, -0.22, 0.28);
+                    markInteracted();
+                    if (e.cancelable) e.preventDefault();
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchend', function () {
+                touchDrag.active = false;
+                touchDrag.mode = 'none';
+            }, { passive: true });
+
+            document.addEventListener('visibilitychange', function () {
+                isPageVisible = !document.hidden;
+            });
+
+            function updateOrbitHintVisibility() {
+                if (!orbitHint || !footerEl) return;
+                var vh = Math.max(1, window.innerHeight);
+                var fRect = footerEl.getBoundingClientRect();
+                orbitHint.classList.toggle('is-hidden', fRect.top < vh - 24 && document.documentElement.scrollHeight > vh + 40);
+            }
+            updateOrbitHintVisibility();
+            window.addEventListener('scroll', updateOrbitHintVisibility, { passive: true });
+            window.addEventListener('resize', updateOrbitHintVisibility);
+
+            function clamp(v, min, max) {
+                return v < min ? min : (v > max ? max : v);
+            }
+            function lerp(a, b, t) {
+                return a + (b - a) * t;
+            }
+
+            /* 현재 활성 3D 효과 가중치 업데이트 (6.2초마다 4개 효과 자동 순환, 카드 호버/터치 시 즉시 강조) */
+            function updateEffectWeights(elapsed, dt) {
+                if (effectState.locked !== 0 && effectState.lockUntil !== Infinity && performance.now() > effectState.lockUntil) {
+                    effectState.locked = 0;
+                    effectState.lockUntil = 0;
+                    setCardHighlight(0);
+                }
+
+                var activeMode = effectState.locked !== 0
+                    ? effectState.locked
+                    : (Math.floor(elapsed / 6.2) % 4) + 1;
+
+                var tSeb = activeMode === 1 ? 1 : 0.14;
+                var tSafe = activeMode === 2 ? 1 : 0.18;
+                var tConsult = activeMode === 3 ? 1 : 0;
+                var tSearch = activeMode === 4 ? 1 : 0.12;
+
+                var rate = Math.min(1, dt * 3.2);
+                effectState.wSeb = lerp(effectState.wSeb, tSeb, rate);
+                effectState.wSafe = lerp(effectState.wSafe, tSafe, rate);
+                effectState.wConsult = lerp(effectState.wConsult, tConsult, rate);
+                effectState.wSearch = lerp(effectState.wSearch, tSearch, rate);
+            }
+
+            /* 절차적 고해상도 캔버스 텍스처 유틸 (외부 이미지 파일 불필요) */
+            function seededRand(seed) {
+                var s = seed % 2147483647;
+                if (s <= 0) s += 2147483646;
+                return function () {
+                    s = (s * 16807) % 2147483647;
+                    return (s - 1) / 2147483646;
+                };
+            }
+
+            function createGlowCanvas(stops, size) {
+                var c = document.createElement('canvas');
+                c.width = size;
+                c.height = size;
+                var ctx = c.getContext('2d');
+                var half = size * 0.5;
+                var g = ctx.createRadialGradient(half, half, 0, half, half, half);
+                for (var i = 0; i < stops.length; i++) {
+                    g.addColorStop(stops[i][0], stops[i][1]);
+                }
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, size, size);
+                return c;
+            }
+
+            function createFacadeTextures(cols, rows, seed, isHero) {
+                var w = isHero ? 512 : 256;
+                var h = isHero ? 1024 : 512;
+                var colorCanvas = document.createElement('canvas');
+                var emissiveCanvas = document.createElement('canvas');
+                colorCanvas.width = emissiveCanvas.width = w;
+                colorCanvas.height = emissiveCanvas.height = h;
+                var cc = colorCanvas.getContext('2d');
+                var ec = emissiveCanvas.getContext('2d');
+                var rand = seededRand(seed);
+
+                /* 어두운 반사 커튼월 글래스 바탕 */
+                var baseGrad = cc.createLinearGradient(0, 0, 0, h);
+                baseGrad.addColorStop(0, isHero ? '#1a273d' : '#101827');
+                baseGrad.addColorStop(0.55, isHero ? '#10192b' : '#0b111d');
+                baseGrad.addColorStop(1, isHero ? '#0b1220' : '#080c15');
+                cc.fillStyle = baseGrad;
+                cc.fillRect(0, 0, w, h);
+
+                ec.fillStyle = '#000000';
+                ec.fillRect(0, 0, w, h);
+
+                var cellW = w / cols;
+                var cellH = h / rows;
+
+                for (var r = 0; r < rows; r++) {
+                    var floorActivity = isHero ? (0.42 + rand() * 0.42) : (0.16 + rand() * 0.34);
+                    var isMechFloor = isHero && (r === Math.floor(rows * 0.48));
+                    var toneWarm = rand() < 0.32;
+
+                    /* 슬래브 스팬드럴(층간 구조 띠) */
+                    var bandH = Math.max(3, cellH * 0.28);
+                    cc.fillStyle = isHero ? '#0a101b' : '#060a12';
+                    cc.fillRect(0, r * cellH, w, bandH);
+
+                    /* 상단 얇은 메탈 엣지 반사선 */
+                    cc.fillStyle = isHero ? 'rgba(148, 163, 184, 0.26)' : 'rgba(100, 116, 139, 0.14)';
+                    cc.fillRect(0, r * cellH + bandH - 1, w, 1);
+
+                    for (var c = 0; c < cols; c++) {
+                        var wx = c * cellW + cellW * 0.12;
+                        var wy = r * cellH + bandH + cellH * 0.08;
+                        var ww = cellW * 0.76;
+                        var wh = cellH - bandH - cellH * 0.16;
+
+                        if (isMechFloor) {
+                            cc.fillStyle = '#070b12';
+                            cc.fillRect(wx, wy, ww, wh);
+                            if (c % 2 === 0) {
+                                ec.fillStyle = 'rgba(229, 62, 62, 0.32)';
+                                ec.fillRect(wx, wy + wh * 0.42, ww, Math.max(2, wh * 0.16));
+                            }
+                            continue;
+                        }
+
+                        var roll = rand();
+                        if (roll < floorActivity) {
+                            var bright = isHero ? (0.38 + rand() * 0.58) : (0.18 + rand() * 0.46);
+                            var winColor;
+                            if (toneWarm && rand() < 0.72) {
+                                winColor = 'rgba(255, 224, 178, ' + (bright * 0.92).toFixed(2) + ')';
+                            } else if (rand() < 0.18) {
+                                winColor = 'rgba(125, 211, 252, ' + (bright * 0.9).toFixed(2) + ')';
+                            } else {
+                                winColor = 'rgba(214, 230, 250, ' + (bright * 0.85).toFixed(2) + ')';
+                            }
+                            var wg = ec.createLinearGradient(0, wy, 0, wy + wh);
+                            wg.addColorStop(0, winColor);
+                            wg.addColorStop(1, 'rgba(30, 46, 72, ' + (bright * 0.32).toFixed(2) + ')');
+                            ec.fillStyle = wg;
+                            ec.fillRect(wx, wy, ww, wh);
+
+                            cc.fillStyle = 'rgba(148, 184, 224, ' + (bright * 0.36).toFixed(2) + ')';
+                            cc.fillRect(wx, wy, ww, wh);
+                        } else {
+                            /* 꺼진 유리의 미세한 수직 반사 그라데이션 */
+                            var dg = cc.createLinearGradient(0, wy, 0, wy + wh);
+                            dg.addColorStop(0, 'rgba(71, 96, 130, 0.22)');
+                            dg.addColorStop(1, 'rgba(12, 19, 32, 0.45)');
+                            cc.fillStyle = dg;
+                            cc.fillRect(wx, wy, ww, wh);
+                        }
+                    }
+                }
+
+                /* 수직 알루미늄 멀리온 프레임 */
+                cc.fillStyle = isHero ? '#0d1524' : '#070b14';
+                for (var m = 0; m <= cols; m++) {
+                    cc.fillRect(m * cellW - 1, 0, 2, h);
+                }
+
+                return { color: colorCanvas, emissive: emissiveCanvas };
+            }
+
+            function createPlazaTexture() {
+                var size = 1024;
+                var c = document.createElement('canvas');
+                c.width = c.height = size;
+                var ctx = c.getContext('2d');
+                var half = size * 0.5;
+
+                ctx.fillStyle = '#070c16';
+                ctx.fillRect(0, 0, size, size);
+
+                /* 건축 광장 타일 그리드 */
+                ctx.strokeStyle = 'rgba(71, 95, 132, 0.24)';
+                ctx.lineWidth = 1;
+                var step = 32;
+                for (var i = 0; i <= size; i += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(i, 0);
+                    ctx.lineTo(i, size);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(0, i);
+                    ctx.lineTo(size, i);
+                    ctx.stroke();
+                }
+
+                /* 주요 도로 축 라인 */
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
+                ctx.lineWidth = 2;
+                [half - 160, half + 160].forEach(function (pos) {
+                    ctx.beginPath();
+                    ctx.moveTo(pos, 0);
+                    ctx.lineTo(pos, size);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(0, pos);
+                    ctx.lineTo(size, pos);
+                    ctx.stroke();
+                });
+
+                /* 동심원 스마트 관제 링 */
+                [92, 148, 212, 295, 390, 476].forEach(function (r, idx) {
+                    ctx.beginPath();
+                    ctx.arc(half, half, r, 0, Math.PI * 2);
+                    ctx.strokeStyle = idx === 1 || idx === 3
+                        ? 'rgba(229, 62, 62, 0.42)'
+                        : 'rgba(100, 130, 175, 0.26)';
+                    ctx.lineWidth = idx === 1 ? 2.6 : 1.3;
+                    ctx.stroke();
+                });
+
+                /* 중심에서 뻗어 나오는 미세 방위 눈금 */
+                for (var a = 0; a < 36; a++) {
+                    var rad = (a / 36) * Math.PI * 2;
+                    var r0 = a % 3 === 0 ? 136 : 142;
+                    var r1 = 154;
+                    ctx.beginPath();
+                    ctx.moveTo(half + Math.cos(rad) * r0, half + Math.sin(rad) * r0);
+                    ctx.lineTo(half + Math.cos(rad) * r1, half + Math.sin(rad) * r1);
+                    ctx.strokeStyle = a % 3 === 0 ? 'rgba(255, 95, 95, 0.62)' : 'rgba(148, 163, 184, 0.35)';
+                    ctx.lineWidth = a % 3 === 0 ? 2 : 1;
+                    ctx.stroke();
+                }
+
+                return c;
+            }
+
+            function createHelipadTexture() {
+                var size = 256;
+                var c = document.createElement('canvas');
+                c.width = c.height = size;
+                var ctx = c.getContext('2d');
+                var h = size / 2;
+
+                ctx.fillStyle = '#0e1624';
+                ctx.fillRect(0, 0, size, size);
+
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)';
+                ctx.lineWidth = 6;
+                ctx.setLineDash([12, 8]);
+                ctx.beginPath();
+                ctx.arc(h, h, 96, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.setLineDash([]);
+                ctx.strokeStyle = 'rgba(229, 62, 62, 0.85)';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.arc(h, h, 76, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(248, 250, 252, 0.78)';
+                ctx.fillRect(h - 32, h - 38, 13, 76);
+                ctx.fillRect(h + 19, h - 38, 13, 76);
+                ctx.fillRect(h - 24, h - 6, 48, 12);
+                return c;
+            }
+
+            function createSkyTexture() {
+                var c = document.createElement('canvas');
+                c.width = 64;
+                c.height = 512;
+                var ctx = c.getContext('2d');
+                var g = ctx.createLinearGradient(0, 0, 0, 512);
+                g.addColorStop(0.0, '#02040a');
+                g.addColorStop(0.32, '#070e1d');
+                g.addColorStop(0.49, '#122038');
+                g.addColorStop(0.54, '#241825');
+                g.addColorStop(0.60, '#090e18');
+                g.addColorStop(1.0, '#03050a');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, 64, 512);
+                return c;
+            }
+
+            function createScanCurtainTexture() {
+                var c = document.createElement('canvas');
+                c.width = 32;
+                c.height = 256;
+                var ctx = c.getContext('2d');
+                var g = ctx.createLinearGradient(0, 0, 0, 256);
+                g.addColorStop(0.0, 'rgba(56, 189, 248, 0.0)');
+                g.addColorStop(0.44, 'rgba(56, 189, 248, 0.16)');
+                g.addColorStop(0.50, 'rgba(224, 242, 254, 0.92)');
+                g.addColorStop(0.56, 'rgba(56, 189, 248, 0.16)');
+                g.addColorStop(1.0, 'rgba(56, 189, 248, 0.0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, 32, 256);
+                return c;
+            }
+
+            function initThreeWorld() {
+                if (typeof window.THREE === 'undefined') return false;
+
+                var renderer;
+                try {
+                    renderer = new THREE.WebGLRenderer({
+                        canvas: canvas,
+                        antialias: true,
+                        powerPreference: 'high-performance'
+                    });
+                } catch (e) {
+                    return false;
+                }
+
+                var isMobileInit = window.innerWidth <= 768;
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileInit ? 1.5 : 2));
+                renderer.setSize(window.innerWidth, window.innerHeight, false);
+                renderer.setClearColor(0x04070e, 1);
+                if (typeof THREE.ACESFilmicToneMapping !== 'undefined') {
+                    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                    renderer.toneMappingExposure = 1.2;
+                }
+
+                canvas.addEventListener('webglcontextlost', function (ev) {
+                    ev.preventDefault();
+                }, false);
+
+                var scene = new THREE.Scene();
+                scene.fog = new THREE.FogExp2(0x060b16, 0.0115);
+
+                var camera = new THREE.PerspectiveCamera(44, window.innerWidth / Math.max(1, window.innerHeight), 0.2, 260);
+
+                /* 대기 그라데이션 스카이 돔 */
+                var skyTex = new THREE.CanvasTexture(createSkyTexture());
+                var skyDome = new THREE.Mesh(
+                    new THREE.SphereGeometry(175, 24, 18),
+                    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false })
+                );
+                scene.add(skyDome);
+
+                /* 조명 설계: 쿨 스카이 + 실버 키라이트 + 림라이트 + 동적 상태 광원 */
+                var hemiLight = new THREE.HemisphereLight(0x9ec5fe, 0x1e1624, 0.92);
+                scene.add(hemiLight);
+
+                var keyLight = new THREE.DirectionalLight(0xeef4ff, 1.85);
+                keyLight.position.set(24, 38, 22);
+                scene.add(keyLight);
+
+                var rimLight = new THREE.DirectionalLight(0x60a5fa, 1.05);
+                rimLight.position.set(-28, 20, -24);
+                scene.add(rimLight);
+
+                var warmRim = new THREE.DirectionalLight(0xfb7185, 0.52);
+                warmRim.position.set(16, 10, -30);
+                scene.add(warmRim);
+
+                var lobbyLight = new THREE.PointLight(0xfff1d6, 2.2, 16);
+                lobbyLight.position.set(0, 1.8, 0);
+                scene.add(lobbyLight);
+
+                var sebLight = new THREE.PointLight(0xff2e2e, 0.0, 20);
+                sebLight.position.set(0, 10.6, 3.6);
+                scene.add(sebLight);
+
+                var scanLight = new THREE.PointLight(0x38bdf8, 0.0, 22);
+                scanLight.position.set(0, 10, 4.2);
+                scene.add(scanLight);
+
+                /* 공용 글로우 스프라이트 텍스처 */
+                var redGlowTex = new THREE.CanvasTexture(createGlowCanvas([
+                    [0, 'rgba(255,220,220,1)'],
+                    [0.2, 'rgba(255,68,68,0.88)'],
+                    [0.52, 'rgba(229,62,62,0.24)'],
+                    [1, 'rgba(0,0,0,0)']
+                ], 128));
+                var emeraldGlowTex = new THREE.CanvasTexture(createGlowCanvas([
+                    [0, 'rgba(220,255,244,1)'],
+                    [0.24, 'rgba(16,185,129,0.86)'],
+                    [0.56, 'rgba(16,185,129,0.22)'],
+                    [1, 'rgba(0,0,0,0)']
+                ], 128));
+                var amberGlowTex = new THREE.CanvasTexture(createGlowCanvas([
+                    [0, 'rgba(255,246,210,1)'],
+                    [0.24, 'rgba(245,158,11,0.88)'],
+                    [0.58, 'rgba(245,158,11,0.22)'],
+                    [1, 'rgba(0,0,0,0)']
+                ], 128));
+                var cyanGlowTex = new THREE.CanvasTexture(createGlowCanvas([
+                    [0, 'rgba(224,242,254,1)'],
+                    [0.24, 'rgba(56,189,248,0.88)'],
+                    [0.58, 'rgba(56,189,248,0.22)'],
+                    [1, 'rgba(0,0,0,0)']
+                ], 128));
+                var whiteDotTex = new THREE.CanvasTexture(createGlowCanvas([
+                    [0, 'rgba(255,255,255,1)'],
+                    [0.35, 'rgba(203,213,225,0.45)'],
+                    [1, 'rgba(0,0,0,0)']
+                ], 64));
+
+                /* 도시 반사 광장 및 외곽 원근 그리드 */
+                var plazaTex = new THREE.CanvasTexture(createPlazaTexture());
+                plazaTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+                var plazaPlane = new THREE.Mesh(
+                    new THREE.CircleGeometry(66, 72),
+                    new THREE.MeshStandardMaterial({
+                        map: plazaTex,
+                        metalness: 0.72,
+                        roughness: 0.28,
+                        emissive: 0x0b1628,
+                        emissiveMap: plazaTex,
+                        emissiveIntensity: 0.55
+                    })
+                );
+                plazaPlane.rotation.x = -Math.PI / 2;
+                scene.add(plazaPlane);
+
+                var outerGrid = new THREE.GridHelper(180, 48, 0x334155, 0x162235);
+                outerGrid.position.y = 0.02;
+                outerGrid.material.transparent = true;
+                outerGrid.material.opacity = 0.34;
+                scene.add(outerGrid);
+
+                /* 공용 건축 재질 */
+                var darkSteelMat = new THREE.MeshStandardMaterial({
+                    color: 0x1e293b,
+                    metalness: 0.88,
+                    roughness: 0.28
+                });
+                var silverFinMat = new THREE.MeshStandardMaterial({
+                    color: 0x94a3b8,
+                    metalness: 0.92,
+                    roughness: 0.22
+                });
+                var roofMat = new THREE.MeshStandardMaterial({
+                    color: 0x141e30,
+                    metalness: 0.75,
+                    roughness: 0.42
+                });
+
+                var heroGlassMats = [];
+                function makeHeroFacadeMat(cols, rows, seed, repeatX, repeatY) {
+                    var maps = createFacadeTextures(cols, rows, seed, true);
+                    var cTex = new THREE.CanvasTexture(maps.color);
+                    var eTex = new THREE.CanvasTexture(maps.emissive);
+                    cTex.wrapS = cTex.wrapT = eTex.wrapS = eTex.wrapT = THREE.RepeatWrapping;
+                    cTex.repeat.set(repeatX, repeatY);
+                    eTex.repeat.set(repeatX, repeatY);
+                    var mat = new THREE.MeshStandardMaterial({
+                        map: cTex,
+                        emissive: 0xffffff,
+                        emissiveMap: eTex,
+                        emissiveIntensity: 0.88,
+                        metalness: 0.82,
+                        roughness: 0.16,
+                        transparent: true,
+                        opacity: 0.96
+                    });
+                    heroGlassMats.push(mat);
+                    return mat;
+                }
+
+                /* =========================================================
+                 * 1. 중앙 플래그십 3D 스마트 빌딩 (FERD HQ TOWER)
+                 * ========================================================= */
+                var heroTower = new THREE.Group();
+                scene.add(heroTower);
+
+                /* 기단 스텝 (2단 웅장한 베이스) */
+                var step1 = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.32, 9.6), darkSteelMat);
+                step1.position.y = 0.16;
+                heroTower.add(step1);
+                var step2 = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.28, 8.5), roofMat);
+                step2.position.y = 0.46;
+                heroTower.add(step2);
+
+                /* 베이스 레드 LED 둘레 라인 */
+                var baseGlowEdge = new THREE.LineSegments(
+                    new THREE.EdgesGeometry(new THREE.BoxGeometry(9.66, 0.08, 9.66)),
+                    new THREE.LineBasicMaterial({ color: 0xe53e3e, transparent: true, opacity: 0.65 })
+                );
+                baseGlowEdge.position.y = 0.34;
+                heroTower.add(baseGlowEdge);
+
+                /* 포디움 로비 (유리 아트리움 + 내부 발광 코어 + 외곽 기둥) */
+                var podiumGlassMat = new THREE.MeshStandardMaterial({
+                    color: 0x1e3554,
+                    metalness: 0.85,
+                    roughness: 0.12,
+                    transparent: true,
+                    opacity: 0.56,
+                    depthWrite: false
+                });
+                heroGlassMats.push(podiumGlassMat);
+                var podiumBody = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.35, 7.2), podiumGlassMat);
+                podiumBody.position.y = 1.78;
+                heroTower.add(podiumBody);
+
+                var lobbyCoreMat = new THREE.MeshStandardMaterial({
+                    color: 0xffe4b5,
+                    emissive: 0xf6c27a,
+                    emissiveIntensity: 0.95,
+                    roughness: 0.35
+                });
+                var lobbyCore = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.2, 3.5), lobbyCoreMat);
+                lobbyCore.position.y = 1.72;
+                heroTower.add(lobbyCore);
+
+                var podiumRoof = new THREE.Mesh(new THREE.BoxGeometry(7.75, 0.38, 7.75), darkSteelMat);
+                podiumRoof.position.y = 3.12;
+                heroTower.add(podiumRoof);
+
+                /* 포디움 캐노피 (전후 돌출 차양) */
+                [-4.25, 4.25].forEach(function (cz) {
+                    var canopy = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.14, 1.35), silverFinMat);
+                    canopy.position.set(0, 1.92, cz);
+                    heroTower.add(canopy);
+                    var canopyStrip = new THREE.Mesh(
+                        new THREE.BoxGeometry(3.6, 0.05, 0.06),
+                        new THREE.MeshBasicMaterial({ color: 0xffedd5 })
+                    );
+                    canopyStrip.position.set(0, 1.84, cz + (cz > 0 ? 0.62 : -0.62));
+                    heroTower.add(canopyStrip);
+                });
+
+                /* 포디움 둘레 원형/사각 금속 기둥 */
+                var colGeo = new THREE.BoxGeometry(0.24, 2.38, 0.24);
+                for (var pi = -3; pi <= 3; pi += 1.5) {
+                    var positions = [[pi, -3.65], [pi, 3.65], [-3.65, pi], [3.65, pi]];
+                    for (var pj = 0; pj < positions.length; pj++) {
+                        if (Math.abs(positions[pj][0]) === 3.65 && Math.abs(positions[pj][1]) === 3.65 && pj >= 2) continue;
+                        var col = new THREE.Mesh(colGeo, silverFinMat);
+                        col.position.set(positions[pj][0], 1.78, positions[pj][1]);
+                        heroTower.add(col);
+                    }
+                }
+
+                /* 메인 하부-중층 타워 샤프트 (y: 3.3 ~ 12.1) */
+                var midMat = makeHeroFacadeMat(10, 16, 101, 1, 1);
+                var midShaft = new THREE.Mesh(
+                    new THREE.BoxGeometry(5.1, 8.8, 5.1),
+                    [midMat, midMat, roofMat, roofMat, midMat, midMat]
+                );
+                midShaft.position.y = 7.7;
+                heroTower.add(midShaft);
+
+                /* 입체 수평 슬래브 외곽 띠 (근접 시 묵직한 건축 깊이감) */
+                var midSlabEdges = [];
+                var midSlabGeo = new THREE.BoxGeometry(5.24, 0.09, 5.24);
+                for (var sy = 3.9; sy <= 11.8; sy += 0.72) {
+                    var slab = new THREE.Mesh(midSlabGeo, darkSteelMat);
+                    slab.position.y = sy;
+                    heroTower.add(slab);
+                    midSlabEdges.push(sy);
+                }
+
+                /* 메인 코너 수직 메탈릭 핀 */
+                var mainFinGeo = new THREE.BoxGeometry(0.26, 9.0, 0.26);
+                [[-2.58, -2.58], [2.58, -2.58], [-2.58, 2.58], [2.58, 2.58]].forEach(function (pt) {
+                    var fin = new THREE.Mesh(mainFinGeo, silverFinMat);
+                    fin.position.set(pt[0], 7.75, pt[1]);
+                    heroTower.add(fin);
+                });
+                /* 중앙 수직 보조 핀 */
+                var subFinGeo = new THREE.BoxGeometry(0.11, 8.8, 0.18);
+                [-0.95, 0.95].forEach(function (off) {
+                    [2.56, -2.56].forEach(function (zPos) {
+                        var fz = new THREE.Mesh(subFinGeo, silverFinMat);
+                        fz.position.set(off, 7.7, zPos);
+                        heroTower.add(fz);
+                    });
+                    [2.56, -2.56].forEach(function (xPos) {
+                        var fx = new THREE.Mesh(subFinGeo, silverFinMat);
+                        fx.rotation.y = Math.PI / 2;
+                        fx.position.set(xPos, 7.7, off);
+                        heroTower.add(fx);
+                    });
+                });
+
+                /* 기계실 트랜스퍼 데크 (y: 12.1 ~ 12.95) + 시그니처 레드 라인 */
+                var mechDeck = new THREE.Mesh(new THREE.BoxGeometry(4.78, 0.84, 4.78), darkSteelMat);
+                mechDeck.position.y = 12.52;
+                heroTower.add(mechDeck);
+
+                var mechAccentMat = new THREE.MeshBasicMaterial({ color: 0xff3b3b });
+                var mechAccent = new THREE.Mesh(new THREE.BoxGeometry(5.04, 0.09, 5.04), mechAccentMat);
+                mechAccent.position.y = 12.52;
+                heroTower.add(mechAccent);
+
+                /* 상부 셋백 타워 샤프트 (y: 12.95 ~ 17.55) */
+                var upperMat = makeHeroFacadeMat(8, 10, 207, 1, 1);
+                var upperShaft = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.88, 4.6, 3.88),
+                    [upperMat, upperMat, roofMat, roofMat, upperMat, upperMat]
+                );
+                upperShaft.position.y = 15.25;
+                heroTower.add(upperShaft);
+
+                var upperSlabGeo = new THREE.BoxGeometry(4.02, 0.08, 4.02);
+                for (var uy = 13.55; uy <= 17.2; uy += 0.72) {
+                    var uslab = new THREE.Mesh(upperSlabGeo, darkSteelMat);
+                    uslab.position.y = uy;
+                    heroTower.add(uslab);
+                }
+                var upperFinGeo = new THREE.BoxGeometry(0.22, 4.85, 0.22);
+                [[-1.96, -1.96], [1.96, -1.96], [-1.96, 1.96], [1.96, 1.96]].forEach(function (pt) {
+                    var ufin = new THREE.Mesh(upperFinGeo, silverFinMat);
+                    ufin.position.set(pt[0], 15.32, pt[1]);
+                    heroTower.add(ufin);
+                });
+
+                /* 스카이 크라운 조형물 & 헬리패드 옥상 */
+                var crownDeck = new THREE.Mesh(new THREE.BoxGeometry(4.12, 0.28, 4.12), darkSteelMat);
+                crownDeck.position.y = 17.68;
+                heroTower.add(crownDeck);
+
+                var helipad = new THREE.Mesh(
+                    new THREE.PlaneGeometry(3.3, 3.3),
+                    new THREE.MeshStandardMaterial({
+                        map: new THREE.CanvasTexture(createHelipadTexture()),
+                        roughness: 0.6,
+                        metalness: 0.25
+                    })
+                );
+                helipad.rotation.x = -Math.PI / 2;
+                helipad.position.y = 17.83;
+                heroTower.add(helipad);
+
+                /* 4면 조각적 크라운 날개 핀 + 상단 엣지 발광 바 */
+                var crownWallMat = new THREE.MeshStandardMaterial({
+                    color: 0x334155,
+                    metalness: 0.9,
+                    roughness: 0.2
+                });
+                [0, 1, 2, 3].forEach(function (side) {
+                    var g = new THREE.Group();
+                    g.rotation.y = side * Math.PI * 0.5;
+                    var wing = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.25, 0.14), crownWallMat);
+                    wing.position.set(0, 18.35, 1.98);
+                    g.add(wing);
+                    var lightBar = new THREE.Mesh(
+                        new THREE.BoxGeometry(3.48, 0.07, 0.08),
+                        new THREE.MeshBasicMaterial({ color: side % 2 === 0 ? 0xff4d4d : 0xe2e8f0 })
+                    );
+                    lightBar.position.set(0, 18.96, 2.04);
+                    g.add(lightBar);
+                    heroTower.add(g);
+                });
+
+                /* 옥상 중앙 원격관제 통신 안테나 스파이어 (SEB 송수신 거점) */
+                var mastGroup = new THREE.Group();
+                mastGroup.position.y = 17.82;
+                heroTower.add(mastGroup);
+
+                var mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.88, 0.7, 8), darkSteelMat);
+                mastBase.position.y = 0.35;
+                mastGroup.add(mastBase);
+                var mastLower = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.26, 2.5, 10), silverFinMat);
+                mastLower.position.y = 1.95;
+                mastGroup.add(mastLower);
+                var mastUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.11, 2.3, 8), silverFinMat);
+                mastUpper.position.y = 4.25;
+                mastGroup.add(mastUpper);
+
+                /* 원형 텔레메트리 디스크 2단 */
+                var dish1 = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.045, 8, 36), silverFinMat);
+                dish1.rotation.x = Math.PI / 2;
+                dish1.position.y = 2.05;
+                mastGroup.add(dish1);
+                var dish2 = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.035, 8, 28), mechAccentMat);
+                dish2.rotation.x = Math.PI / 2;
+                dish2.position.y = 3.05;
+                mastGroup.add(dish2);
+
+                var mastTipWorld = new THREE.Vector3(0, 23.22, 0);
+                var mastBeacon = new THREE.Sprite(new THREE.SpriteMaterial({
+                    map: redGlowTex,
+                    color: 0xff5a5a,
+                    transparent: true,
+                    opacity: 0.95,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                }));
+                mastBeacon.position.y = 5.42;
+                mastBeacon.scale.set(2.3, 2.3, 1);
+                mastGroup.add(mastBeacon);
+
+                /* 살아 움직이는 외곽 파노라마 엘리베이터 2기 */
+                var elevTrackMat = new THREE.MeshBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.55 });
+                var elevCarMat = new THREE.MeshBasicMaterial({ color: 0xfff5d6 });
+                var elevators = [];
+                [-0.36, 0.36].forEach(function (ex, idx) {
+                    var track = new THREE.Mesh(new THREE.BoxGeometry(0.06, 8.6, 0.08), elevTrackMat);
+                    track.position.set(ex, 7.65, 2.64);
+                    heroTower.add(track);
+                    var car = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.42, 0.16), elevCarMat);
+                    car.position.set(ex, 4.5 + idx * 4.0, 2.66);
+                    var carGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+                        map: amberGlowTex,
+                        transparent: true,
+                        opacity: 0.55,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false
+                    }));
+                    carGlow.scale.set(0.95, 0.95, 1);
+                    car.add(carGlow);
+                    heroTower.add(car);
+                    elevators.push({ mesh: car, phase: idx * 2.7, speed: 0.28 + idx * 0.07 });
+                });
+
+                /* =========================================================
+                 * 2. 내부 소방·피난방화 구조 X-Ray 코어 (구간 3 레이저 스캔 시 공개)
+                 * ========================================================= */
+                var xrayGroup = new THREE.Group();
+                xrayGroup.renderOrder = 4;
+                heroTower.add(xrayGroup);
+                var xrayLines = [];
+                var xraySlabItems = [];
+
+                for (var fy = 3.6; fy <= 17.3; fy += 0.95) {
+                    var sz = fy < 12.3 ? 4.45 : 3.35;
+                    var fMat = new THREE.LineBasicMaterial({
+                        color: 0x38bdf8,
+                        transparent: true,
+                        opacity: 0.0,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false
+                    });
+                    var fEdge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sz, 0.05, sz)), fMat);
+                    fEdge.position.y = fy;
+                    xrayGroup.add(fEdge);
+                    xraySlabItems.push({ mat: fMat, y: fy });
+                }
+
+                /* 중앙 피난 계단·코어 튜브 */
+                var coreShaftMat = new THREE.LineBasicMaterial({
+                    color: 0x7dd3fc,
+                    transparent: true,
+                    opacity: 0.0,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                var coreShaftWire = new THREE.LineSegments(
+                    new THREE.EdgesGeometry(new THREE.BoxGeometry(1.75, 16.4, 1.75)),
+                    coreShaftMat
+                );
+                coreShaftWire.position.y = 9.2;
+                xrayGroup.add(coreShaftWire);
+                xrayLines.push({ mat: coreShaftMat, base: 0.72 });
+
+                /* 지그재그 비상 피난계단 경로선 */
+                var stairPts = [];
+                for (var st = 0; st <= 18; st++) {
+                    var sideX = st % 2 === 0 ? -0.58 : 0.58;
+                    var sideZ = Math.floor(st / 2) % 2 === 0 ? -0.45 : 0.45;
+                    stairPts.push(new THREE.Vector3(sideX, 1.2 + st * 0.88, sideZ));
+                }
+                var stairMat = new THREE.LineBasicMaterial({
+                    color: 0x34d399,
+                    transparent: true,
+                    opacity: 0.0,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                xrayGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(stairPts), stairMat));
+                xrayLines.push({ mat: stairMat, base: 0.92 });
+
+                /* 수직 소화배관(입상관) 레드 라이저 + 수평 배관 루프 */
+                var riserMat = new THREE.MeshBasicMaterial({
+                    color: 0xff4545,
+                    transparent: true,
+                    opacity: 0.0,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                var riserPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 16.5, 8), riserMat);
+                riserPipe.position.set(1.18, 9.4, 1.18);
+                xrayGroup.add(riserPipe);
+                var riserPipe2 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 11.4, 8), riserMat);
+                riserPipe2.position.set(-1.18, 6.8, -1.18);
+                xrayGroup.add(riserPipe2);
+                xrayLines.push({ mat: riserMat, base: 0.88 });
+
+                /* 수평 레이저 스캔 커튼 및 절단면 프레임 */
+                var scanGroup = new THREE.Group();
+                scanGroup.renderOrder = 5;
+                scanGroup.position.y = 10;
+                heroTower.add(scanGroup);
+
+                var scanPlaneMat = new THREE.MeshBasicMaterial({
+                    color: 0x38bdf8,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.0,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                var scanPlane = new THREE.Mesh(new THREE.PlaneGeometry(7.9, 7.9), scanPlaneMat);
+                scanPlane.rotation.x = Math.PI / 2;
+                scanGroup.add(scanPlane);
+
+                var scanFrameMat = new THREE.LineBasicMaterial({
+                    color: 0xe0f2fe,
+                    transparent: true,
+                    opacity: 0.0,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                var scanFrame = new THREE.LineSegments(
+                    new THREE.EdgesGeometry(new THREE.BoxGeometry(8.05, 0.08, 8.05)),
+                    scanFrameMat
+                );
+                scanGroup.add(scanFrame);
+
+                var scanCurtainMat = new THREE.MeshBasicMaterial({
+                    map: new THREE.CanvasTexture(createScanCurtainTexture()),
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.0,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                var scanCurtain = new THREE.Mesh(new THREE.BoxGeometry(7.96, 2.2, 7.96), [
+                    scanCurtainMat, scanCurtainMat,
+                    new THREE.MeshBasicMaterial({ visible: false }),
+                    new THREE.MeshBasicMaterial({ visible: false }),
+                    scanCurtainMat, scanCurtainMat
+                ]);
+                scanGroup.add(scanCurtain);
+
+                /* =========================================================
+                 * 3. 셉(SEB) 시스템 — 상층부 경보 펄스 & 원격 제어 신호 빔
+                 * ========================================================= */
+                var sebFloorY = 10.6;
+                var sebBandMat = new THREE.MeshBasicMaterial({
+                    color: 0xff2b2b,
+                    transparent: true,
+                    opacity: 0.0,
+                    side: THREE.DoubleSide,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                var sebBand = new THREE.Mesh(new THREE.BoxGeometry(5.42, 1.32, 5.42), [
+                    sebBandMat, sebBandMat,
+                    new THREE.MeshBasicMaterial({ visible: false }),
+                    new THREE.MeshBasicMaterial({ visible: false }),
+                    sebBandMat, sebBandMat
+                ]);
+                sebBand.position.y = sebFloorY;
+                heroTower.add(sebBand);
+
+                var sebEdgeMat = new THREE.LineBasicMaterial({
+                    color: 0xff7b7b,
+                    transparent: true,
+                    opacity: 0.0,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                var sebEdge = new THREE.LineSegments(
+                    new THREE.EdgesGeometry(new THREE.BoxGeometry(5.6, 1.44, 5.6)),
+                    sebEdgeMat
+                );
+                sebEdge.position.y = sebFloorY;
+                heroTower.add(sebEdge);
+
+                /* 층 외곽으로 확산되는 경보/정상 파동 링 3개 */
+                var sebWaveRings = [];
+                for (var sw = 0; sw < 3; sw++) {
+                    var swMat = new THREE.MeshBasicMaterial({
+                        color: 0xff3b3b,
+                        side: THREE.DoubleSide,
+                        transparent: true,
+                        opacity: 0.0,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false
+                    });
+                    var swMesh = new THREE.Mesh(new THREE.RingGeometry(3.45, 3.64, 56), swMat);
+                    swMesh.rotation.x = Math.PI / 2;
+                    swMesh.position.y = sebFloorY;
+                    heroTower.add(swMesh);
+                    sebWaveRings.push({ mesh: swMesh, mat: swMat, phase: sw / 3 });
+                }
+
+                /* 옥상에서 외부 원격 관제 노드까지 곡선 3D 신호 빔 */
+                var arcDefs = [
+                    { start: new THREE.Vector3(0, 10.6, 2.75), ctrl: new THREE.Vector3(3.6, 17.6, 5.2), end: mastTipWorld.clone() },
+                    { start: mastTipWorld.clone(), ctrl: new THREE.Vector3(9.5, 29.8, -6.5), end: new THREE.Vector3(17.2, 15.8, -13.4) },
+                    { start: mastTipWorld.clone(), ctrl: new THREE.Vector3(-9.2, 28.6, 7.8), end: new THREE.Vector3(-16.2, 13.8, 12.2) }
+                ];
+                var sebArcs = [];
+                arcDefs.forEach(function (def) {
+                    var curve = new THREE.QuadraticBezierCurve3(def.start, def.ctrl, def.end);
+                    var pts = curve.getPoints(48);
+                    var lineMat = new THREE.LineBasicMaterial({
+                        color: 0xff4d4d,
+                        transparent: true,
+                        opacity: 0.0,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false
+                    });
+                    var line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat);
+                    scene.add(line);
+
+                    var pulseSprites = [];
+                    for (var sp = 0; sp < 4; sp++) {
+                        var sm = new THREE.SpriteMaterial({
+                            map: redGlowTex,
+                            color: 0xffffff,
+                            transparent: true,
+                            opacity: 0.0,
+                            blending: THREE.AdditiveBlending,
+                            depthWrite: false
+                        });
+                        var spr = new THREE.Sprite(sm);
+                        var sc = 1.65 - sp * 0.28;
+                        spr.scale.set(sc, sc, 1);
+                        scene.add(spr);
+                        pulseSprites.push({ sprite: spr, mat: sm, lag: sp * 0.036 });
+                    }
+                    sebArcs.push({ curve: curve, lineMat: lineMat, pulses: pulseSprites });
+                });
+
+                /* =========================================================
+                 * 4. 세이프링크 — 지상·저층부 현장 6개 입체 QR/NFC 비콘 & 수렴 빔
+                 * ========================================================= */
+                var safeCoords = [
+                    [6.8, 5.6], [-6.8, 5.8], [7.9, -2.4],
+                    [-7.8, -2.8], [4.2, -7.8], [-4.6, -7.4]
+                ];
+                var safeNodes = [];
+                var coreHubPt = new THREE.Vector3(0, 2.3, 0);
+
+                safeCoords.forEach(function (xy, idx) {
+                    var g = new THREE.Group();
+                    g.position.set(xy[0], 0.05, xy[1]);
+                    scene.add(g);
+
+                    var bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 1.05, 8), darkSteelMat);
+                    bollard.position.y = 0.52;
+                    g.add(bollard);
+
+                    /* 공중에 떠 회전하는 QR/NFC 태그 프레임 */
+                    var tagMat = new THREE.LineBasicMaterial({
+                        color: 0xfbbf24,
+                        transparent: true,
+                        opacity: 0.45,
+                        blending: THREE.AdditiveBlending
+                    });
+                    var tagFrame = new THREE.LineSegments(
+                        new THREE.EdgesGeometry(new THREE.BoxGeometry(0.68, 0.68, 0.08)),
+                        tagMat
+                    );
+                    tagFrame.position.y = 1.72;
+                    g.add(tagFrame);
+
+                    var tagCore = new THREE.Sprite(new THREE.SpriteMaterial({
+                        map: amberGlowTex,
+                        transparent: true,
+                        opacity: 0.72,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false
+                    }));
+                    tagCore.position.y = 1.72;
+                    tagCore.scale.set(1.5, 1.5, 1);
+                    g.add(tagCore);
+
+                    /* 바닥 확산 비콘 링 2겹 */
+                    var ringA = new THREE.Mesh(
+                        new THREE.RingGeometry(0.55, 0.68, 32),
+                        new THREE.MeshBasicMaterial({
+                            color: 0xf59e0b,
+                            side: THREE.DoubleSide,
+                            transparent: true,
+                            opacity: 0.5,
+                            blending: THREE.AdditiveBlending,
+                            depthWrite: false
+                        })
+                    );
+                    ringA.rotation.x = -Math.PI / 2;
+                    ringA.position.y = 0.05;
+                    g.add(ringA);
+
+                    var ringB = new THREE.Mesh(
+                        new THREE.RingGeometry(0.55, 0.64, 32),
+                        new THREE.MeshBasicMaterial({
+                            color: 0xff6b4a,
+                            side: THREE.DoubleSide,
+                            transparent: true,
+                            opacity: 0.35,
+                            blending: THREE.AdditiveBlending,
+                            depthWrite: false
+                        })
+                    );
+                    ringB.rotation.x = -Math.PI / 2;
+                    ringB.position.y = 0.06;
+                    g.add(ringB);
+
+                    /* 현장 노드 -> 중앙 코어 실시간 데이터 수렴 아크 */
+                    var startPt = new THREE.Vector3(xy[0], 1.76, xy[1]);
+                    var ctrlPt = new THREE.Vector3(xy[0] * 0.48, 4.9 + (idx % 2) * 1.1, xy[1] * 0.48);
+                    var curve = new THREE.QuadraticBezierCurve3(startPt, ctrlPt, coreHubPt);
+                    var arcMat = new THREE.LineBasicMaterial({
+                        color: 0xf59e0b,
+                        transparent: true,
+                        opacity: 0.14,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false
+                    });
+                    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(32)), arcMat));
+
+                    var packetMat = new THREE.SpriteMaterial({
+                        map: amberGlowTex,
+                        transparent: true,
+                        opacity: 0.5,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false
+                    });
+                    var packet = new THREE.Sprite(packetMat);
+                    packet.scale.set(1.25, 1.25, 1);
+                    scene.add(packet);
+
+                    safeNodes.push({
+                        tagFrame: tagFrame,
+                        tagMat: tagMat,
+                        tagCore: tagCore,
+                        ringA: ringA,
+                        ringB: ringB,
+                        curve: curve,
+                        arcMat: arcMat,
+                        packet: packet,
+                        packetMat: packetMat,
+                        phase: idx / safeCoords.length
+                    });
+                });
+
+                /* =========================================================
+                 * 5. 주변 스마트 빌딩 단지 + 공중 스카이브리지 + 원경 스카이라인
+                 * ========================================================= */
+                var citySpecs = [
+                    /* 인접 별관 (스카이브리지 연결) */
+                    { x: 10.6, z: 0.0, w: 4.1, h: 10.8, d: 4.5, seed: 301, beacon: true },
+                    /* 중경 주요 타워 */
+                    { x: 17.2, z: -13.4, w: 5.0, h: 15.6, d: 4.8, seed: 302, beacon: true },
+                    { x: -16.2, z: 12.2, w: 4.8, h: 13.6, d: 4.6, seed: 303, beacon: true },
+                    { x: -13.8, z: -12.6, w: 5.2, h: 16.4, d: 5.0, seed: 304, beacon: true },
+                    { x: 13.4, z: 13.8, w: 4.6, h: 11.4, d: 4.8, seed: 305, beacon: false },
+                    { x: -2.4, z: -17.5, w: 5.8, h: 13.2, d: 4.4, seed: 306, beacon: false },
+                    { x: 2.2, z: 18.4, w: 5.2, h: 9.2, d: 4.2, seed: 307, beacon: false },
+                    { x: -20.2, z: -0.6, w: 4.8, h: 12.0, d: 5.4, seed: 308, beacon: false },
+                    { x: 23.8, z: 2.2, w: 5.4, h: 14.2, d: 5.0, seed: 309, beacon: true },
+                    /* 외곽 스카이라인 */
+                    { x: -27, z: -22, w: 6.4, h: 18.5, d: 6.2, seed: 310, beacon: false },
+                    { x: 28, z: -24, w: 6.8, h: 19.2, d: 6.0, seed: 311, beacon: true },
+                    { x: -28, z: 24, w: 6.6, h: 15.0, d: 6.2, seed: 312, beacon: false },
+                    { x: 27, z: 24, w: 6.2, h: 16.2, d: 5.8, seed: 313, beacon: false },
+                    { x: 6, z: -31, w: 7.4, h: 21.0, d: 6.4, seed: 314, beacon: true },
+                    { x: -10, z: 31, w: 7.0, h: 14.8, d: 6.2, seed: 315, beacon: false }
+                ];
+
+                var cityMatCache = [0, 1, 2].map(function (ci) {
+                    var maps = createFacadeTextures(6, 12, 500 + ci * 37, false);
+                    var cTex = new THREE.CanvasTexture(maps.color);
+                    var eTex = new THREE.CanvasTexture(maps.emissive);
+                    cTex.wrapS = cTex.wrapT = eTex.wrapS = eTex.wrapT = THREE.RepeatWrapping;
+                    return new THREE.MeshStandardMaterial({
+                        map: cTex,
+                        emissive: 0xdbeafe,
+                        emissiveMap: eTex,
+                        emissiveIntensity: 0.56,
+                        metalness: 0.72,
+                        roughness: 0.3
+                    });
+                });
+
+                var cityBeacons = [];
+                var aerialArcs = [];
+                var cityEdgeMat = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.25 });
+
+                citySpecs.forEach(function (spec, idx) {
+                    var mat = cityMatCache[idx % cityMatCache.length];
+                    var body = new THREE.Mesh(
+                        new THREE.BoxGeometry(spec.w, spec.h, spec.d),
+                        [mat, mat, roofMat, roofMat, mat, mat]
+                    );
+                    body.position.set(spec.x, spec.h * 0.5, spec.z);
+                    scene.add(body);
+
+                    var parapet = new THREE.Mesh(
+                        new THREE.BoxGeometry(spec.w * 0.72, 0.58, spec.d * 0.72),
+                        darkSteelMat
+                    );
+                    parapet.position.set(spec.x, spec.h + 0.29, spec.z);
+                    scene.add(parapet);
+
+                    var edges = new THREE.LineSegments(
+                        new THREE.EdgesGeometry(new THREE.BoxGeometry(spec.w + 0.04, spec.h, spec.d + 0.04)),
+                        cityEdgeMat
+                    );
+                    edges.position.copy(body.position);
+                    scene.add(edges);
+
+                    if (spec.beacon) {
+                        var b = new THREE.Sprite(new THREE.SpriteMaterial({
+                            map: redGlowTex,
+                            transparent: true,
+                            opacity: 0.75,
+                            blending: THREE.AdditiveBlending,
+                            depthWrite: false
+                        }));
+                        b.scale.set(1.25, 1.25, 1);
+                        b.position.set(spec.x, spec.h + 0.75, spec.z);
+                        b.userData.phase = idx * 1.15;
+                        scene.add(b);
+                        cityBeacons.push(b);
+                    }
+
+                    /* 구간 4 조감도 통합검색 네트워크 곡선 링크 */
+                    if (idx < 9) {
+                        var sPt = new THREE.Vector3(spec.x, spec.h + 0.45, spec.z);
+                        var midPt = new THREE.Vector3(spec.x * 0.5, Math.max(spec.h, 19) + 5.2 + (idx % 3) * 1.8, spec.z * 0.5);
+                        var nCurve = new THREE.QuadraticBezierCurve3(sPt, midPt, mastTipWorld.clone());
+                        var nMat = new THREE.LineBasicMaterial({
+                            color: idx % 2 === 0 ? 0x38bdf8 : 0xff5a5a,
+                            transparent: true,
+                            opacity: 0.0,
+                            blending: THREE.AdditiveBlending,
+                            depthWrite: false
+                        });
+                        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(nCurve.getPoints(36)), nMat));
+
+                        var nDotMat = new THREE.SpriteMaterial({
+                            map: idx % 2 === 0 ? cyanGlowTex : redGlowTex,
+                            transparent: true,
+                            opacity: 0.0,
+                            blending: THREE.AdditiveBlending,
+                            depthWrite: false
+                        });
+                        var nDot = new THREE.Sprite(nDotMat);
+                        nDot.scale.set(1.3, 1.3, 1);
+                        scene.add(nDot);
+                        aerialArcs.push({ curve: nCurve, lineMat: nMat, dot: nDot, dotMat: nDotMat, phase: idx * 0.13 });
+                    }
+                });
+
+                /* 중앙 타워 <-> 동측 별관 공중 유리 스카이브리지 */
+                var bridgeGroup = new THREE.Group();
+                bridgeGroup.position.set(5.55, 6.2, 0);
+                heroTower.add(bridgeGroup);
+                var bridgeDeck = new THREE.Mesh(new THREE.BoxGeometry(6.1, 0.24, 1.48), darkSteelMat);
+                bridgeDeck.position.y = -0.58;
+                bridgeGroup.add(bridgeDeck);
+                var bridgeTop = new THREE.Mesh(new THREE.BoxGeometry(6.1, 0.2, 1.48), darkSteelMat);
+                bridgeTop.position.y = 0.58;
+                bridgeGroup.add(bridgeTop);
+                var bridgeGlass = new THREE.Mesh(
+                    new THREE.BoxGeometry(5.95, 0.96, 1.34),
+                    new THREE.MeshStandardMaterial({
+                        color: 0x38bdf8,
+                        emissive: 0x0ea5e9,
+                        emissiveIntensity: 0.25,
+                        metalness: 0.8,
+                        roughness: 0.15,
+                        transparent: true,
+                        opacity: 0.44
+                    })
+                );
+                bridgeGroup.add(bridgeGlass);
+                [-0.75, 0.75].forEach(function (bz) {
+                    var bLine = new THREE.Mesh(
+                        new THREE.BoxGeometry(5.95, 0.05, 0.05),
+                        new THREE.MeshBasicMaterial({ color: 0xff6b6b })
+                    );
+                    bLine.position.set(0, -0.5, bz);
+                    bridgeGroup.add(bLine);
+                });
+
+                /* 스파이어 상공 웅장한 미세 궤도 게이지 링 */
+                var skyRingPivot = new THREE.Group();
+                skyRingPivot.position.y = 19.6;
+                heroTower.add(skyRingPivot);
+
+                var skyRingMat = new THREE.MeshBasicMaterial({
+                    color: 0x94a3b8,
+                    transparent: true,
+                    opacity: 0.22,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                var skyRing1 = new THREE.Mesh(new THREE.TorusGeometry(6.8, 0.028, 8, isMobileInit ? 64 : 110), skyRingMat);
+                skyRing1.rotation.x = Math.PI * 0.48;
+                skyRingPivot.add(skyRing1);
+
+                var skyRingRedMat = new THREE.MeshBasicMaterial({
+                    color: 0xef4444,
+                    transparent: true,
+                    opacity: 0.26,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                var skyRing2 = new THREE.Mesh(new THREE.TorusGeometry(9.2, 0.022, 8, isMobileInit ? 64 : 110), skyRingRedMat);
+                skyRing2.rotation.set(Math.PI * 0.51, 0.08, 0);
+                skyRingPivot.add(skyRing2);
+
+                /* 도로 위 흐르는 도심 차량 불빛 트레일 */
+                var trafficCars = [];
+                var laneOffsets = [-10.3, -9.8, 9.8, 10.3];
+                var carGeoX = new THREE.BoxGeometry(1.35, 0.08, 0.16);
+                var carGeoZ = new THREE.BoxGeometry(0.16, 0.08, 1.35);
+                var carMatHead = new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.82 });
+                var carMatTail = new THREE.MeshBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.78 });
+                var carsPerAxis = isMobileInit ? 8 : 16;
+
+                for (var tc = 0; tc < carsPerAxis; tc++) {
+                    var axisX = tc % 2 === 0;
+                    var laneIdx = tc % 4;
+                    var dir = laneIdx % 2 === 0 ? 1 : -1;
+                    var mesh = new THREE.Mesh(axisX ? carGeoX : carGeoZ, dir > 0 ? carMatHead : carMatTail);
+                    var pos = (Math.random() - 0.5) * 90;
+                    var lane = laneOffsets[laneIdx] * 1.0 + (laneIdx < 2 ? -0.2 : 0.2);
+                    if (axisX) mesh.position.set(pos, 0.09, lane);
+                    else mesh.position.set(lane, 0.09, pos);
+                    scene.add(mesh);
+                    trafficCars.push({ mesh: mesh, axisX: axisX, dir: dir, speed: 6.5 + Math.random() * 6.5 });
+                }
+
+                /* 대기 중 부유하는 미세 데이터 파티클 */
+                var pCount = isMobileInit ? 140 : 320;
+                var pPos = new Float32Array(pCount * 3);
+                var pCol = new Float32Array(pCount * 3);
+                var pSpd = new Float32Array(pCount);
+                var cWhite = new THREE.Color(0xcbd5e1);
+                var cRed = new THREE.Color(0xf87171);
+                var cCyan = new THREE.Color(0x7dd3fc);
+
+                for (var pi2 = 0; pi2 < pCount; pi2++) {
+                    pPos[pi2 * 3] = (Math.random() - 0.5) * 76;
+                    pPos[pi2 * 3 + 1] = 0.6 + Math.random() * 32;
+                    pPos[pi2 * 3 + 2] = (Math.random() - 0.5) * 76;
+                    pSpd[pi2] = 0.25 + Math.random() * 0.65;
+                    var rPick = Math.random();
+                    var pc = rPick < 0.22 ? cRed : (rPick < 0.4 ? cCyan : cWhite);
+                    pCol[pi2 * 3] = pc.r;
+                    pCol[pi2 * 3 + 1] = pc.g;
+                    pCol[pi2 * 3 + 2] = pc.b;
+                }
+                var particleGeo = new THREE.BufferGeometry();
+                particleGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+                particleGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+                var particles = new THREE.Points(
+                    particleGeo,
+                    new THREE.PointsMaterial({
+                        size: isMobileInit ? 0.32 : 0.26,
+                        map: whiteDotTex,
+                        vertexColors: true,
+                        transparent: true,
+                        opacity: 0.68,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false
+                    })
+                );
+                scene.add(particles);
+
+                /* 리사이즈 처리 */
+                var viewW = window.innerWidth;
+                var viewH = Math.max(1, window.innerHeight);
+                function onResize() {
+                    viewW = window.innerWidth;
+                    viewH = Math.max(1, window.innerHeight);
+                    var mobile = viewW <= 768;
+                    camera.fov = viewH > viewW ? 50 : 42;
+                    camera.aspect = viewW / viewH;
+                    camera.updateProjectionMatrix();
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
+                    renderer.setSize(viewW, viewH, false);
+                }
+                onResize();
+                window.addEventListener('resize', onResize);
+
+                /* 재사용 컬러/벡터 (프레임당 GC 최소화) */
+                var colAlert = new THREE.Color(0xff2b2b);
+                var colAlertEdge = new THREE.Color(0xff9a9a);
+                var colSafe = new THREE.Color(0x10b981);
+                var colSafeEdge = new THREE.Color(0x6ee7b7);
+                var colSlabBase = new THREE.Color(0x38bdf8);
+                var colSlabHot = new THREE.Color(0xf0f9ff);
+                var tmpVec = new THREE.Vector3();
+
+                var clock = new THREE.Clock();
+                var elapsed = 0;
+
+                function animate() {
+                    requestAnimationFrame(animate);
+                    if (!isPageVisible) {
+                        clock.getDelta();
+                        return;
+                    }
+                    var dt = Math.min(clock.getDelta(), 0.05);
+                    if (!prefersReduced) {
+                        elapsed += dt;
+                        orbit.autoYaw += dt * 0.11;
+                    }
+
+                    /* 관성 드래그 및 패럴랙스 보간 */
+                    if (!mouseDrag.active && touchDrag.mode !== 'orbit') {
+                        orbit.userYaw += orbit.velYaw;
+                        orbit.velYaw *= Math.pow(0.035, dt);
+                        if (Math.abs(orbit.velYaw) < 0.00002) orbit.velYaw = 0;
+                        orbit.targetPitch = lerp(orbit.targetPitch, 0, Math.min(1, dt * 1.4));
+                    }
+                    orbit.userPitch = lerp(orbit.userPitch, orbit.targetPitch, Math.min(1, dt * 7));
+                    orbit.hoverX = lerp(orbit.hoverX, orbit.hoverTargetX, Math.min(1, dt * 4));
+                    orbit.hoverY = lerp(orbit.hoverY, orbit.hoverTargetY, Math.min(1, dt * 4));
+
+                    updateEffectWeights(elapsed, dt);
+                    var wHero = 0.55;
+                    var wSeb = effectState.wSeb;
+                    var wSafe = effectState.wSafe;
+                    var wConsult = effectState.wConsult;
+                    var wSearch = effectState.wSearch;
+
+                    /* 효과 강조에 맞춰 카메라 거리·고도가 부드럽게 호흡 */
+                    var isPortrait = viewH > viewW;
+                    var baseDist = isPortrait ? 31.0 : 25.5;
+                    var baseElev = isPortrait ? 10.0 : 9.4;
+                    var baseTargetY = isPortrait ? 8.2 : 8.4;
+
+                    var camDist = baseDist + wSearch * 6.5 - wSeb * 2.8 - wSafe * 2.2;
+                    var camElev = baseElev + Math.sin(elapsed * 0.28) * 1.3 + wSearch * 9.5 + wSeb * 2.0 - wSafe * 2.8;
+                    var targetY = baseTargetY + wSeb * 1.4 - wSafe * 2.2 - wSearch * 1.4;
+
+                    var finalYaw = 0.62 + orbit.autoYaw + orbit.userYaw + orbit.hoverX * 0.12;
+                    var horizDist = camDist * Math.cos(orbit.userPitch);
+                    var finalY = Math.max(2.4, camElev + orbit.userPitch * camDist * 0.52 - orbit.hoverY * 0.9);
+
+                    camera.position.set(
+                        Math.sin(finalYaw) * horizDist,
+                        finalY,
+                        Math.cos(finalYaw) * horizDist
+                    );
+                    camera.lookAt(0, targetY, 0);
+
+                    /* 엘리베이터 상하 운행 */
+                    for (var ei = 0; ei < elevators.length; ei++) {
+                        var ev = elevators[ei];
+                        var normY = 0.5 + 0.5 * Math.sin(elapsed * ev.speed + ev.phase);
+                        ev.mesh.position.y = 3.85 + normY * 7.65;
+                    }
+
+                    /* 옥상 비콘 & 주변 빌딩 항공장애등 점멸 */
+                    var mastPulse = 0.5 + 0.5 * Math.sin(elapsed * 2.8);
+                    mastBeacon.material.opacity = 0.62 + mastPulse * 0.38;
+                    var mbScale = 2.0 + mastPulse * 0.95 + wSeb * 1.1;
+                    mastBeacon.scale.set(mbScale, mbScale, 1);
+
+                    for (var bi = 0; bi < cityBeacons.length; bi++) {
+                        var cb = cityBeacons[bi];
+                        cb.material.opacity = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * 2.1 + cb.userData.phase));
+                    }
+
+                    skyRing1.rotation.z = elapsed * 0.14;
+                    skyRing2.rotation.z = -elapsed * 0.1;
+                    skyRingMat.opacity = 0.14 + wSearch * 0.34 + wHero * 0.08;
+                    skyRingRedMat.opacity = 0.16 + wSeb * 0.32 + wSearch * 0.22;
+
+                    /* [구간 1] 셉(SEB) 시스템 — 경보 발생 -> 원격 신호 송수신 -> 정상 복귀 반복 사이클 */
+                    var sebActive = Math.max(wSeb, wHero * 0.22);
+                    var cycle = (elapsed % 5.4) / 5.4;
+                    var isResolved = cycle >= 0.72;
+                    var isReturning = cycle >= 0.46 && cycle < 0.72;
+
+                    var stateMix = 0;
+                    if (cycle >= 0.68 && cycle < 0.76) stateMix = (cycle - 0.68) / 0.08;
+                    else if (cycle >= 0.76 && cycle < 0.93) stateMix = 1;
+                    else if (cycle >= 0.93) stateMix = 1 - (cycle - 0.93) / 0.07;
+
+                    sebBandMat.color.copy(colAlert).lerp(colSafe, stateMix);
+                    sebEdgeMat.color.copy(colAlertEdge).lerp(colSafeEdge, stateMix);
+                    sebLight.color.copy(sebBandMat.color);
+                    mechAccentMat.color.copy(colAlert).lerp(colSafe, stateMix * wSeb);
+
+                    var alarmFlash = isResolved
+                        ? (0.55 + 0.3 * Math.sin(elapsed * 4.5))
+                        : (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(elapsed * 9.5), 1.6));
+
+                    sebBandMat.opacity = sebActive * (0.18 + alarmFlash * 0.44);
+                    sebEdgeMat.opacity = sebActive * (0.35 + alarmFlash * 0.65);
+                    sebLight.intensity = sebActive * (1.8 + alarmFlash * 5.2);
+
+                    for (var ri = 0; ri < sebWaveRings.length; ri++) {
+                        var wr = sebWaveRings[ri];
+                        var wp = (elapsed * (isResolved ? 0.42 : 0.72) + wr.phase) % 1;
+                        var wScale = 0.95 + wp * 2.15;
+                        wr.mesh.scale.set(wScale, wScale, 1);
+                        wr.mat.color.copy(sebBandMat.color);
+                        wr.mat.opacity = sebActive * Math.sin(wp * Math.PI) * 0.62 * (1 - wp * 0.45);
+                    }
+
+                    /* 곡선 원격 신호 빔 이동 */
+                    for (var ai = 0; ai < sebArcs.length; ai++) {
+                        var arc = sebArcs[ai];
+                        var isOut = !isReturning && !isResolved;
+                        var tBase = isOut
+                            ? (cycle / 0.46)
+                            : (isReturning ? (1 - (cycle - 0.46) / 0.26) : 0);
+                        arc.lineMat.color.copy(isOut ? colAlert : colSafe);
+                        arc.lineMat.opacity = sebActive * (isResolved ? 0.18 : 0.48);
+
+                        for (var spi = 0; spi < arc.pulses.length; spi++) {
+                            var ps = arc.pulses[spi];
+                            if (isResolved) {
+                                ps.mat.opacity = 0;
+                                continue;
+                            }
+                            var u = isOut ? (tBase - ps.lag) : (tBase + ps.lag);
+                            if (u < 0 || u > 1) {
+                                ps.mat.opacity = 0;
+                                continue;
+                            }
+                            arc.curve.getPoint(u, tmpVec);
+                            ps.sprite.position.copy(tmpVec);
+                            ps.mat.map = isOut ? redGlowTex : emeraldGlowTex;
+                            ps.mat.opacity = sebActive * (1 - spi * 0.22);
+                        }
+                    }
+
+                    /* [구간 2] 세이프링크 — 지상 6개 현장 QR/NFC 비콘 & 빛줄기 실시간 수렴 */
+                    var safeBoost = 0.22 + wSafe * 0.95;
+                    for (var ni = 0; ni < safeNodes.length; ni++) {
+                        var nd = safeNodes[ni];
+                        nd.tagFrame.rotation.y = elapsed * 1.15 + nd.phase * Math.PI * 2;
+                        nd.tagFrame.position.y = 1.72 + Math.sin(elapsed * 2.4 + ni) * 0.14;
+                        nd.tagMat.opacity = clamp(safeBoost * 0.85, 0.2, 1);
+                        nd.tagCore.material.opacity = clamp(safeBoost * 0.78, 0.2, 0.96);
+                        var tcScale = 1.1 + wSafe * 0.85;
+                        nd.tagCore.scale.set(tcScale, tcScale, 1);
+
+                        var rProgA = (elapsed * 0.58 + nd.phase) % 1;
+                        var rProgB = (rProgA + 0.5) % 1;
+                        nd.ringA.scale.setScalar(0.8 + rProgA * (2.2 + wSafe * 1.5));
+                        nd.ringA.material.opacity = safeBoost * Math.sin(rProgA * Math.PI) * 0.75;
+                        nd.ringB.scale.setScalar(0.8 + rProgB * (2.2 + wSafe * 1.5));
+                        nd.ringB.material.opacity = safeBoost * Math.sin(rProgB * Math.PI) * 0.52;
+
+                        nd.arcMat.opacity = 0.08 + wSafe * 0.5;
+                        var pktU = (elapsed * 0.62 + nd.phase) % 1;
+                        nd.curve.getPoint(pktU, tmpVec);
+                        nd.packet.position.copy(tmpVec);
+                        nd.packetMat.opacity = (0.2 + wSafe * 0.8) * Math.sin(pktU * Math.PI);
+                        var pkScale = 0.9 + wSafe * 0.7;
+                        nd.packet.scale.set(pkScale, pkScale, 1);
+                    }
+                    lobbyCoreMat.emissiveIntensity = 0.88 + wSafe * 0.75;
+
+                    /* [구간 3] 소방 컨설팅 — 유리 반투명 X-Ray 전환 & 수평 레이저 스캔 */
+                    var targetGlassOp = lerp(0.96, 0.34, wConsult);
+                    var targetGlassEm = lerp(0.9, 0.26, wConsult);
+                    var writeGlassDepth = wConsult < 0.12;
+                    for (var gi = 0; gi < heroGlassMats.length; gi++) {
+                        heroGlassMats[gi].opacity = gi === 0 ? lerp(0.62, 0.22, wConsult) : targetGlassOp;
+                        heroGlassMats[gi].depthWrite = gi === 0 ? false : writeGlassDepth;
+                        if (heroGlassMats[gi].emissiveMap) {
+                            heroGlassMats[gi].emissiveIntensity = targetGlassEm;
+                        }
+                    }
+
+                    var scanWave = 0.5 + 0.5 * Math.sin(elapsed * 1.05);
+                    var scanY = 1.1 + scanWave * 17.2;
+                    scanGroup.position.y = scanY;
+                    scanPlaneMat.opacity = wConsult * 0.16;
+                    scanFrameMat.opacity = wConsult * 0.92;
+                    scanCurtainMat.opacity = wConsult * 0.62;
+                    scanLight.position.set(Math.sin(finalYaw) * 5.0, scanY, Math.cos(finalYaw) * 5.0);
+                    scanLight.intensity = wConsult * 5.2;
+
+                    for (var fi = 0; fi < xraySlabItems.length; fi++) {
+                        var item = xraySlabItems[fi];
+                        var distToScan = Math.abs(item.y - scanY);
+                        var hot = clamp(1 - distToScan / 2.2, 0, 1);
+                        item.mat.color.copy(colSlabBase).lerp(colSlabHot, hot);
+                        item.mat.opacity = wConsult * (0.26 + hot * 0.74);
+                    }
+                    for (var xi = 0; xi < xrayLines.length; xi++) {
+                        xrayLines[xi].mat.opacity = wConsult * xrayLines[xi].base;
+                    }
+
+                    /* [구간 4] 통합검색 조감도 — 광역 도시 데이터 아크 */
+                    for (var ni2 = 0; ni2 < aerialArcs.length; ni2++) {
+                        var aa = aerialArcs[ni2];
+                        aa.lineMat.opacity = wSearch * 0.52;
+                        var nu = (elapsed * 0.38 + aa.phase) % 1;
+                        aa.curve.getPoint(nu, tmpVec);
+                        aa.dot.position.copy(tmpVec);
+                        aa.dotMat.opacity = wSearch * Math.sin(nu * Math.PI) * 0.95;
+                    }
+                    outerGrid.material.opacity = 0.26 + wSearch * 0.34;
+
+                    /* 도로 차량 불빛 이동 */
+                    if (!prefersReduced) {
+                        for (var ci2 = 0; ci2 < trafficCars.length; ci2++) {
+                            var car = trafficCars[ci2];
+                            if (car.axisX) {
+                                car.mesh.position.x += car.dir * car.speed * dt;
+                                if (car.mesh.position.x > 46) car.mesh.position.x = -46;
+                                if (car.mesh.position.x < -46) car.mesh.position.x = 46;
+                            } else {
+                                car.mesh.position.z += car.dir * car.speed * dt;
+                                if (car.mesh.position.z > 46) car.mesh.position.z = -46;
+                                if (car.mesh.position.z < -46) car.mesh.position.z = 46;
+                            }
+                        }
+
+                        var pAttr = particleGeo.attributes.position;
+                        var pArr = pAttr.array;
+                        for (var pk = 0; pk < pCount; pk++) {
+                            var pyi = pk * 3 + 1;
+                            pArr[pyi] += pSpd[pk] * dt;
+                            if (pArr[pyi] > 33) pArr[pyi] = 0.6;
+                        }
+                        pAttr.needsUpdate = true;
+                    }
+
+                    renderer.render(scene, camera);
+                }
+
+                animate();
+                return true;
+            }
+
+            /* WebGL/CDN 제한 환경용 자체 3D 투영 빌딩 엔진 (오프라인·일부 모바일 뷰어 대비) */
+            function initFallbackBuilding3D() {
+                var ctx = canvas.getContext('2d');
+                if (!ctx) return;
+                var w = 0, h = 0, dpr = 1, elapsed = 0;
+
+                var boxes = [
+                    { x: 0, z: 0, w: 7.0, d: 7.0, y0: 0, y1: 2.8, hero: true },
+                    { x: 0, z: 0, w: 5.0, d: 5.0, y0: 2.8, y1: 12.2, hero: true },
+                    { x: 0, z: 0, w: 3.8, d: 3.8, y0: 12.2, y1: 17.6, hero: true },
+                    { x: 10.2, z: 0, w: 4.0, d: 4.2, y0: 0, y1: 10.6, hero: false },
+                    { x: -12.5, z: -10.5, w: 4.6, d: 4.6, y0: 0, y1: 14.5, hero: false },
+                    { x: 14.5, z: -12.0, w: 4.8, d: 4.4, y0: 0, y1: 13.8, hero: false },
+                    { x: -13.5, z: 10.8, w: 4.4, d: 4.4, y0: 0, y1: 11.8, hero: false }
+                ];
+
+                function resize() {
+                    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                    w = window.innerWidth;
+                    h = Math.max(1, window.innerHeight);
+                    canvas.width = Math.floor(w * dpr);
+                    canvas.height = Math.floor(h * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+                resize();
+                window.addEventListener('resize', resize);
+
+                function projectPt(wx, wy, wz, camYaw, camDist, camElev, targetY, cx, cy, focal) {
+                    var dy = wy - targetY;
+                    var cosY = Math.cos(-camYaw);
+                    var sinY = Math.sin(-camYaw);
+                    var rx = wx * cosY - wz * sinY;
+                    var rz = wx * sinY + wz * cosY;
+
+                    var pitch = Math.atan2(camElev - targetY, camDist);
+                    var cosP = Math.cos(pitch);
+                    var sinP = Math.sin(pitch);
+                    var ry = dy * cosP - rz * sinP;
+                    var rz2 = dy * sinP + rz * cosP + camDist;
+                    if (rz2 < 1) rz2 = 1;
+                    var sc = focal / rz2;
+                    return { x: cx + rx * sc, y: cy - ry * sc, z: rz2 };
+                }
+
+                function drawBox(b, proj, wConsult) {
+                    var hw = b.w * 0.5, hd = b.d * 0.5;
+                    var v = [
+                        proj(b.x - hw, b.y0, b.z - hd), proj(b.x + hw, b.y0, b.z - hd),
+                        proj(b.x + hw, b.y0, b.z + hd), proj(b.x - hw, b.y0, b.z + hd),
+                        proj(b.x - hw, b.y1, b.z - hd), proj(b.x + hw, b.y1, b.z - hd),
+                        proj(b.x + hw, b.y1, b.z + hd), proj(b.x - hw, b.y1, b.z + hd)
+                    ];
+                    var faces = [
+                        [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]
+                    ].map(function (idx, fi) {
+                        return {
+                            pts: idx.map(function (k) { return v[k]; }),
+                            z: (v[idx[0]].z + v[idx[1]].z + v[idx[2]].z + v[idx[3]].z) * 0.25,
+                            top: fi === 4
+                        };
+                    });
+                    faces.sort(function (a, c) { return c.z - a.z; });
+                    var alpha = b.hero ? lerp(0.86, 0.34, wConsult) : 0.62;
+                    faces.forEach(function (f) {
+                        ctx.beginPath();
+                        ctx.moveTo(f.pts[0].x, f.pts[0].y);
+                        for (var i = 1; i < 4; i++) ctx.lineTo(f.pts[i].x, f.pts[i].y);
+                        ctx.closePath();
+                        ctx.fillStyle = b.hero
+                            ? (f.top ? 'rgba(30,45,70,' + alpha + ')' : 'rgba(18,28,46,' + alpha + ')')
+                            : 'rgba(11,17,28,' + alpha + ')';
+                        ctx.fill();
+                        ctx.strokeStyle = b.hero
+                            ? (wConsult > 0.35 ? 'rgba(56,189,248,0.68)' : 'rgba(148,163,184,0.38)')
+                            : 'rgba(71,85,105,0.28)';
+                        ctx.lineWidth = b.hero ? 1.2 : 0.9;
+                        ctx.stroke();
+                    });
+                }
+
+                function frame() {
+                    requestAnimationFrame(frame);
+                    if (!isPageVisible) return;
+                    if (!prefersReduced) {
+                        elapsed += 0.016;
+                        orbit.autoYaw += 0.0014;
+                    }
+                    if (!mouseDrag.active && touchDrag.mode !== 'orbit') {
+                        orbit.userYaw += orbit.velYaw;
+                        orbit.velYaw *= 0.93;
+                    }
+                    updateEffectWeights(elapsed, 0.016);
+                    var isPortrait = h > w;
+                    var camDist = (isPortrait ? 31.0 : 25.5) + effectState.wSearch * 6.5 - effectState.wSeb * 2.8;
+                    var camElev = (isPortrait ? 10.0 : 9.4) + Math.sin(elapsed * 0.28) * 1.2 + effectState.wSearch * 8.5 - effectState.wSafe * 2.4;
+                    var targetY = 8.2 + effectState.wSeb * 1.2 - effectState.wSafe * 2.0;
+                    var yaw = 0.62 + orbit.autoYaw + orbit.userYaw;
+                    var cx = w * 0.5;
+                    var cy = h * 0.52;
+                    var focal = Math.min(w, h) * 1.15;
+                    var proj = function (x, y, z) {
+                        return projectPt(x, y, z, yaw, camDist, camElev, targetY, cx, cy, focal);
+                    };
+
+                    var bg = ctx.createLinearGradient(0, 0, 0, h);
+                    bg.addColorStop(0, '#03060d');
+                    bg.addColorStop(0.55, '#0f1b30');
+                    bg.addColorStop(1, '#04070e');
+                    ctx.fillStyle = bg;
+                    ctx.fillRect(0, 0, w, h);
+
+                    /* 바닥 그리드 */
+                    ctx.strokeStyle = 'rgba(71, 95, 132, 0.25)';
+                    ctx.lineWidth = 1;
+                    for (var g = -24; g <= 24; g += 4) {
+                        var a1 = proj(g, 0, -24), a2 = proj(g, 0, 24);
+                        ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke();
+                        var b1 = proj(-24, 0, g), b2 = proj(24, 0, g);
+                        ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke();
+                    }
+
+                    var wSeb = effectState.wSeb;
+                    var wSafe = effectState.wSafe;
+                    var wConsult = effectState.wConsult;
+
+                    boxes.slice().sort(function (a, c) {
+                        return proj(c.x, c.y0, c.z).z - proj(a.x, a.y0, a.z).z;
+                    }).forEach(function (b) {
+                        drawBox(b, proj, wConsult);
+                    });
+
+                    /* 옥상 안테나 & 비콘 */
+                    var m0 = proj(0, 17.6, 0), m1 = proj(0, 22.8, 0);
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(m0.x, m0.y); ctx.lineTo(m1.x, m1.y); ctx.stroke();
+                    ctx.fillStyle = 'rgba(255, 70, 70, 0.9)';
+                    ctx.beginPath(); ctx.arc(m1.x, m1.y, 4.5 + Math.sin(elapsed * 4) * 1.5, 0, Math.PI * 2); ctx.fill();
+
+                    /* 구간별 시그니처 이펙트 */
+                    if (wSeb > 0.05) {
+                        var sp = proj(0, 10.6, 0);
+                        ctx.strokeStyle = 'rgba(255, 65, 65,' + (wSeb * 0.78).toFixed(2) + ')';
+                        ctx.lineWidth = 2.2;
+                        ctx.beginPath();
+                        ctx.ellipse(sp.x, sp.y, 38 + ((elapsed * 48) % 58), 16 + ((elapsed * 20) % 24), 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                    if (wSafe > 0.05) {
+                        var hub = proj(0, 2.2, 0);
+                        [[6.5, 5.5], [-6.5, 5.5], [7.2, -3.5], [-7.2, -3.5]].forEach(function (pt) {
+                            var np = proj(pt[0], 0.4, pt[1]);
+                            ctx.strokeStyle = 'rgba(245, 158, 11,' + (wSafe * 0.72).toFixed(2) + ')';
+                            ctx.lineWidth = 1.6;
+                            ctx.beginPath(); ctx.moveTo(np.x, np.y); ctx.lineTo(hub.x, hub.y); ctx.stroke();
+                            ctx.beginPath(); ctx.arc(np.x, np.y, 5, 0, Math.PI * 2); ctx.fillStyle = '#fbbf24'; ctx.fill();
+                        });
+                    }
+                    if (wConsult > 0.05) {
+                        var sy = 1.5 + (0.5 + 0.5 * Math.sin(elapsed * 1.2)) * 16;
+                        var sl1 = proj(-4.2, sy, -4.2), sl2 = proj(4.2, sy, -4.2), sl3 = proj(4.2, sy, 4.2), sl4 = proj(-4.2, sy, 4.2);
+                        ctx.strokeStyle = 'rgba(56, 189, 248,' + (wConsult * 0.92).toFixed(2) + ')';
+                        ctx.lineWidth = 2.2;
+                        ctx.beginPath();
+                        ctx.moveTo(sl1.x, sl1.y); ctx.lineTo(sl2.x, sl2.y); ctx.lineTo(sl3.x, sl3.y); ctx.lineTo(sl4.x, sl4.y);
+                        ctx.closePath(); ctx.stroke();
+                    }
+                }
+                frame();
+            }
+
+            /* 다중 CDN 로딩 후 실패 시 내장 3D 투영 엔진 자동 가동 */
+            function boot3D() {
+                var started = false;
+                try {
+                    started = initThreeWorld();
+                } catch (e) {
+                    started = false;
+                }
+                if (!started) initFallbackBuilding3D();
+            }
+
+            function loadScript(src, onOk, onFail) {
+                var s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                s.onload = onOk;
+                s.onerror = onFail;
+                document.head.appendChild(s);
+            }
+
+            if (typeof window.THREE !== 'undefined') {
+                boot3D();
+            } else {
+                loadScript(
+                    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+                    boot3D,
+                    function () {
+                        loadScript(
+                            'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+                            boot3D,
+                            initFallbackBuilding3D
+                        );
+                    }
+                );
+            }
+        })();
+    </script>
 </body>
-</html>
+    </html>
