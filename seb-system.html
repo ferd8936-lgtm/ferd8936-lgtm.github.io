@@ -162,6 +162,42 @@
         .stats-table td { color: #e53e3e; font-weight: bold; }
         .stats-close { padding: 0.6rem 2rem; background: #e53e3e; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1.1rem; transition: background 0.2s; }
         .stats-close:hover { background: #c53030; }
+
+        /* 첫 화면 유튜브 쇼츠 미리보기 UI (PC / 모바일 반응형) */
+        .hero-shorts-section { position: relative; width: calc(100% - 4rem); max-width: calc(1200px - 4rem); margin: 2.5rem auto 0 auto; border-radius: 16px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15); overflow: hidden; }
+        .hero-shorts-section * { box-sizing: border-box; }
+        .hero-shorts-inner { display: grid; grid-template-columns: 1fr 340px; grid-template-areas: "header player" "footer player"; column-gap: 3rem; row-gap: 1.5rem; align-items: center; padding: 3rem 3.5rem; }
+        .hero-shorts-header { grid-area: header; align-self: end; text-align: left; }
+        .hero-shorts-badge { display: inline-block; padding: 0.35rem 0.9rem; margin-bottom: 1rem; border-radius: 999px; background: rgba(229, 62, 62, 0.18); border: 1px solid rgba(229, 62, 62, 0.55); color: #fc8181; font-size: 0.9rem; font-weight: bold; }
+        .hero-shorts-header h1 { color: #ffffff; font-size: 2.3rem; line-height: 1.35; margin: 0 0 1rem 0; word-break: keep-all; }
+        .hero-shorts-header p { color: #e2e8f0; font-size: 1.1rem; line-height: 1.65; margin: 0; word-break: keep-all; }
+        .hero-shorts-footer { grid-area: footer; align-self: start; text-align: left; }
+        .hero-shorts-list { list-style: none; padding: 0; margin: 0 0 1.8rem 0; display: flex; flex-direction: column; gap: 0.65rem; }
+        .hero-shorts-list li { color: #f8fafc; font-size: 1rem; line-height: 1.5; word-break: keep-all; }
+        .hero-shorts-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+        .hero-btn-primary { display: inline-flex; align-items: center; justify-content: center; padding: 0.85rem 1.6rem; border-radius: 10px; background: #e53e3e; color: #ffffff; font-weight: bold; font-size: 1rem; transition: all 0.25s ease; }
+        .hero-btn-primary:hover { background: #c53030; transform: translateY(-2px); }
+        .hero-btn-outline { display: inline-flex; align-items: center; justify-content: center; padding: 0.85rem 1.4rem; border-radius: 10px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22); color: #ffffff; font-weight: bold; font-size: 1rem; transition: all 0.25s ease; }
+        .hero-btn-outline:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-2px); }
+        .hero-shorts-player-box { grid-area: player; width: 340px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+        .hero-shorts-frame { width: 100%; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #000000; border: 2px solid rgba(255, 255, 255, 0.16); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+        .hero-shorts-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+        .hero-shorts-hint { margin: 0.7rem 0 0 0; color: #cbd5e0; font-size: 0.82rem; text-align: center; word-break: keep-all; }
+        @media (max-width: 768px) {
+            .hero-shorts-section { width: 100%; max-width: 100%; margin: 0 0 1.5rem 0; border-radius: 0; border-left: none; border-right: none; }
+            .hero-shorts-inner { display: flex; flex-direction: column; align-items: center; gap: 1.3rem; padding: 1.6rem 1.2rem 2rem 1.2rem; }
+            .hero-shorts-header { width: 100%; align-self: center; text-align: center; }
+            .hero-shorts-badge { font-size: 0.82rem; margin-bottom: 0.7rem; }
+            .hero-shorts-header h1 { font-size: 1.55rem; margin-bottom: 0.6rem; }
+            .hero-shorts-header p { font-size: 0.95rem; }
+            .hero-shorts-player-box { width: 100%; max-width: 310px; }
+            .hero-shorts-frame { border-radius: 14px; }
+            .hero-shorts-footer { width: 100%; max-width: 340px; align-self: center; text-align: left; }
+            .hero-shorts-list { margin-bottom: 1.2rem; gap: 0.5rem; }
+            .hero-shorts-list li { font-size: 0.92rem; }
+            .hero-shorts-actions { justify-content: center; }
+            .hero-btn-primary, .hero-btn-outline { flex: 1; padding: 0.75rem 1rem; font-size: 0.92rem; white-space: nowrap; }
+        }
     </style>
 </head>
 <body>
@@ -176,6 +212,33 @@
             <a href="#contact" onclick="document.getElementById('menu-btn').checked=false;">도입문의</a>
         </nav>
     </header>
+
+    <section class="hero-shorts-section">
+        <div class="hero-shorts-inner">
+            <div class="hero-shorts-header">
+                <span class="hero-shorts-badge">▶ 1분 핵심 소개</span>
+                <h1>문자 한 통으로 비화재보 끝!<br><span class="highlight">셉(SEB) 시스템</span></h1>
+                <p>수신기 배선 연결 ZERO, 거치형 비침습 구조로<br>화재수신기를 원격 감시·제어합니다.</p>
+            </div>
+            <div class="hero-shorts-player-box">
+                <div class="hero-shorts-frame">
+                    <iframe src="https://www.youtube.com/embed/hZiCW1fAG5s?autoplay=1&mute=1&playsinline=1&rel=0" title="셉(SEB) 시스템 1분 소개" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+                <p class="hero-shorts-hint">🔇 자동재생 중 · 영상 내 스피커 아이콘으로 소리 켜기</p>
+            </div>
+            <div class="hero-shorts-footer">
+                <ul class="hero-shorts-list">
+                    <li>✅ 주경종 작동 즉시 문자 알림 및 원격 확인</li>
+                    <li>✅ 현장 이동 중 원격 제어 및 실시간 상황 전파</li>
+                    <li>✅ 특허 2건 등록 · KC 인증 확보</li>
+                </ul>
+                <div class="hero-shorts-actions">
+                    <a href="#contact" class="hero-btn-primary">도입 문의하기</a>
+                    <a href="https://youtube.com/shorts/hZiCW1fAG5s?si=A3WMP2bP_ge6r9VP" target="_blank" class="hero-btn-outline">YouTube에서 보기</a>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <section class="dark-section" id="status">
         <div class="container" style="padding: 0 2rem;">
