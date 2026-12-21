@@ -110,6 +110,10 @@
 
     <div style="width: 100%; padding: 0 2rem 4rem 2rem; background: #ffffff;">
         <div class="promo-banners" style="margin-top: 0;">
+            <a href="qa-board.html" class="promo-banner-link">
+                <span class="banner-title">👉 정부 질의회신 전문가 해설 모아보기</span>
+                <span class="banner-desc">질의회신 원문에 소방 실무 전문가의 법적 근거와 실무·공학적 해설을 더한 페이지를 확인해 보세요.</span>
+            </a>
             <a href="https://blog.naver.com/ferd1229" target="_blank" class="promo-banner-link naver-blog-link">
                 <span class="banner-title">👉 퍼드 연구소 블로그 방문</span>
                 <span class="banner-desc">소방, 피난방화 법령부터 기술정보까지, 모든 궁금한 사항을 퍼드 블로그에서 검색해 보세요!</span>
@@ -272,6 +276,7 @@
     <script src="qa-data7.js"></script>
     <script src="qa-data8.js"></script>
     <script src="qa-data9.js"></script>
+    <script src="qa/published.js"></script>
     <script>
         // 텍스트 유사도 검사 함수 (특수기호 제외 90% 이상 일치 여부 확인)
         function getSimilarity(str1, str2) {
@@ -307,16 +312,18 @@
             setTimeout(() => {
             // 여러 파일의 데이터를 하나로 안전하게 합치기
             let allData = [];
-            if (typeof qaData !== 'undefined') allData = allData.concat(qaData);
-            if (typeof qaData1 !== 'undefined') allData = allData.concat(qaData1);
-            if (typeof qaData2 !== 'undefined') allData = allData.concat(qaData2);
-            if (typeof qaData3 !== 'undefined') allData = allData.concat(qaData3);
-            if (typeof qaData4 !== 'undefined') allData = allData.concat(qaData4);          
-            if (typeof qaData5 !== 'undefined') allData = allData.concat(qaData5);  
-            if (typeof qaData6 !== 'undefined') allData = allData.concat(qaData6);
-            if (typeof qaData7 !== 'undefined') allData = allData.concat(qaData7);          
-            if (typeof qaData8 !== 'undefined') allData = allData.concat(qaData8);
-            if (typeof qaData9 !== 'undefined') allData = allData.concat(qaData9);
+            // 파일 이름표(_src)를 붙여서 합치기 (전문가 해설 페이지 연결용)
+            const tagData = (arr, name) => arr.map(x => Object.assign({ _src: name }, x));
+            if (typeof qaData !== 'undefined') allData = allData.concat(tagData(qaData, 'qaData'));
+            if (typeof qaData1 !== 'undefined') allData = allData.concat(tagData(qaData1, 'qaData1'));
+            if (typeof qaData2 !== 'undefined') allData = allData.concat(tagData(qaData2, 'qaData2'));
+            if (typeof qaData3 !== 'undefined') allData = allData.concat(tagData(qaData3, 'qaData3'));
+            if (typeof qaData4 !== 'undefined') allData = allData.concat(tagData(qaData4, 'qaData4'));
+            if (typeof qaData5 !== 'undefined') allData = allData.concat(tagData(qaData5, 'qaData5'));
+            if (typeof qaData6 !== 'undefined') allData = allData.concat(tagData(qaData6, 'qaData6'));
+            if (typeof qaData7 !== 'undefined') allData = allData.concat(tagData(qaData7, 'qaData7'));
+            if (typeof qaData8 !== 'undefined') allData = allData.concat(tagData(qaData8, 'qaData8'));
+            if (typeof qaData9 !== 'undefined') allData = allData.concat(tagData(qaData9, 'qaData9'));
            
             // 검색어를 띄어쓰기 기준으로 분리
             const searchWords = keyword.split(/\s+/);
@@ -326,6 +333,10 @@
                 const fullText = (item.title + " " + item.question + " " + item.answer).toLowerCase();
                 return searchWords.every(word => fullText.includes(word));
             });
+
+            // 전문가 해설이 공개된 건을 먼저 보여주기 (중복 제거 시에도 해설 있는 건이 남음)
+            const getExpertUrl = (item) => (typeof qaPublished !== 'undefined') ? qaPublished[item._src + ':' + item.id] : null;
+            results.sort((a, b) => (getExpertUrl(b) ? 1 : 0) - (getExpertUrl(a) ? 1 : 0));
 
             // 중복 회신문 제거 (기호 제외, 질문+답변 텍스트 90% 이상 일치 기준)
             const uniqueResults = [];
@@ -358,7 +369,10 @@
             // 결과 화면 렌더링
             results.forEach(item => {
                 let linkHtml = "";
-                if (item.link && item.link.trim() !== "") {
+                const expertUrl = getExpertUrl(item);
+                if (expertUrl) {
+                    linkHtml = `<a href="${expertUrl}" class="result-link">📖 퍼드 전문가 해설 보기</a>`;
+                } else if (item.link && item.link.trim() !== "") {
                     linkHtml = `<a href="${item.link}" target="_blank" class="result-link">👉 관련 전문가 해설 보기</a>`;
                 }
 
