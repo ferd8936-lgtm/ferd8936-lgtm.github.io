@@ -33,10 +33,10 @@ input, select, button { font-family: 'NexonLv2Gothic', sans-serif; color: #00000
 .expert-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 0.9rem; border-bottom: 2px solid #1a202c; }
 .expert-head h2 { font-size: 1.2rem; color: #1a202c; }
 .expert-head span { font-size: 0.72rem; color: #a0aec0; letter-spacing: 2px; }
-.expert-item { display: flex; gap: 1.5rem; padding: 1.1rem 0; border-bottom: 1px solid #edf2f7; }
+.expert-item { padding: 1.2rem 0; border-bottom: 1px solid #edf2f7; }
 .expert-item:last-child { border-bottom: none; }
-.expert-item h3 { flex: 0 0 7.5rem; font-size: 0.92rem; font-weight: 700; color: #e53e3e; line-height: 1.75; }
-.expert-item p { flex: 1; font-size: 1.02rem; color: #2d3748; line-height: 1.75; margin: 0; word-break: keep-all; }
+.expert-item h3 { font-size: 1.05rem; font-weight: 700; color: #e53e3e; margin-bottom: 0.4rem; }
+.expert-item p { font-size: 1.05rem; color: #2d3748; line-height: 1.7; margin: 0; word-break: keep-all; }
 .notice { font-size: 0.8rem; color: #777777; line-height: 1.6; padding: 0 0.3rem; word-break: keep-all; }
 
 /* 배너 (검색 페이지 하단 배너와 동일: 가운데 정렬, 최대 600px) */
@@ -99,8 +99,6 @@ footer { background: #161b22; border-top: 1px solid #2d3748; padding: 0.8rem 1re
     .result-card { padding: 1.5rem 1.2rem; }
     .result-title { font-size: 1.2rem; }
     .expert-box { padding: 1.4rem 1.1rem 0.4rem 1.1rem; }
-    .expert-item { flex-direction: column; gap: 0.3rem; }
-    .expert-item h3 { flex: none; }
     .search-notice { font-size: 0.78rem; letter-spacing: -0.3px; }
     .search-box input::placeholder { font-size: 0.95rem; letter-spacing: -0.5px; }
     .qa-item { padding: 1rem 1.1rem; }

@@ -32,7 +32,7 @@
         </div>
 
         <div class="list-head">
-            <div class="result-count" id="totalCount">총 <strong>{{COUNT}}</strong>건</div>
+            <div class="result-count" id="totalCount">총 <strong>{{COUNT}}</strong>건의 전문가 해설</div>
             <select id="catSelect" aria-label="분야 선택">
                 <option value="">전체 분야</option>
                 {{CATEGORY_OPTIONS}}
@@ -86,7 +86,7 @@
                 if (page > pages) page = pages;
                 rows.forEach(function (r) { r.style.display = 'none'; });
                 shown.slice((page - 1) * PER_PAGE, page * PER_PAGE).forEach(function (r) { r.style.display = ''; });
-                document.getElementById('totalCount').innerHTML = '총 <strong>' + shown.length + '</strong>건';
+                document.getElementById('totalCount').innerHTML = '총 <strong>' + shown.length + '</strong>건의 전문가 해설';
                 document.getElementById('emptyMsg').style.display = shown.length ? 'none' : 'block';
 
                 var box = document.getElementById('pagination');
