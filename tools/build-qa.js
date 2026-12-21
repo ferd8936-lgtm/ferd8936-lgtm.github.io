@@ -210,8 +210,8 @@ items.forEach(function (it, i) {
         CATEGORY: esc(it.category),
         SOURCE: esc(it.source),
         LAW_CHIP: it.lawRef ? '<span class="result-law">' + esc(it.lawRef) + '</span>' : '',
-        QUESTION: paragraphs(it.question),
-        ANSWER: paragraphs(it.answer),
+        QUESTION: esc(String(it.question || '').trim()),
+        ANSWER: esc(String(it.answer || '').trim()),
         EXPERT: expertHtml(it.expert),
         RELATED: relatedHtml,
         PREV: prev ? '<a class="prev" href="' + prev.slug + '.html"><small>‹ 이전 해설</small>' + esc(prev.title) + '</a>' : '<span></span>',
@@ -225,11 +225,12 @@ const boardList = items.slice().reverse().map(function (it) {
     return { url: 'qa/' + it.slug + '.html', title: it.title, category: it.category, law: it.lawRef };
 }).concat(EXTRA_PAGES);
 
-const rowsHtml = boardList.map(function (r, i) {
-    return '                <tr data-u="' + esc(r.url) + '" data-c="' + esc(r.category) + '">' +
-        '<td>' + (boardList.length - i) + '</td>' +
-        '<td class="title-cell"><a href="' + esc(r.url) + '">' + esc(r.title) + '</a>' + (r.law ? '<small>' + esc(r.law) + '</small>' : '') + '</td>' +
-        '<td class="cat-cell">' + esc(r.category) + '</td></tr>';
+const rowsHtml = boardList.map(function (r) {
+    return '            <a class="qa-item" href="' + esc(r.url) + '" data-c="' + esc(r.category) + '">' +
+        '<div class="qa-item-body"><span class="qa-item-cat">' + esc(r.category) + '</span>' +
+        '<span class="qa-item-title">' + esc(r.title) + '</span>' +
+        (r.law ? '<span class="qa-item-law">' + esc(r.law) + '</span>' : '') +
+        '</div><span class="qa-item-arrow">›</span></a>';
 }).join('\n');
 
 const cats = [];

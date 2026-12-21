@@ -3,67 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>질의회신 전문가 해설 | 소방청·국토부 질의회신 실무 해설 | 퍼드(FERD)</title>
-    <meta name="description" content="소방청·국토교통부 정부 질의회신 원문과 소방 특급기술자의 실무·공학적 전문가 해설. 소방시설법, 화재안전기준, 건축법(피난방화) 질의회신을 쉽게 확인하세요.">
-    <meta name="keywords" content="소방청 질의회신, 질의회신 해설, 소방시설법, 화재안전기준, 건축법 피난방화, 소방 실무, 퍼드, FERD">
+    <title>정부 질의회신 전문가 해설 | 퍼드</title>
+    <meta name="description" content="소방청·국토교통부 정부 질의회신 원문과 소방 실무 전문가의 법적 근거·실무 해설. 소방시설법, 화재안전기준, 다중이용업소법 질의회신 해설을 퍼드(FERD)에서 확인하세요.">
+    <meta name="keywords" content="소방청 질의회신, 질의회신 해설, 소방시설법, 화재안전기준, 다중이용업소법, 소방 실무, 퍼드, FERD">
     <link rel="canonical" href="{{SITE}}/qa-board.html">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="질의회신 전문가 해설 | 퍼드(FERD)">
-    <meta property="og:description" content="정부 질의회신 원문과 소방 전문가의 실무 해설">
+    <meta property="og:title" content="정부 질의회신 전문가 해설 | 퍼드">
+    <meta property="og:description" content="정부 질의회신 원문과 소방 실무 전문가의 해설">
     <meta property="og:url" content="{{SITE}}/qa-board.html">
     <link rel="stylesheet" href="qa/qa.css">
 </head>
 <body>
-    <header class="main-header">
-        <a href="index.html"><img src="logo1.png" alt="FERD 로고"></a>
-        <input type="checkbox" id="menu-btn" style="display: none;">
-        <label for="menu-btn" class="menu-icon">&#9776;</label>
-        <nav class="header-nav">
-            <a href="qa-board.html" class="on">질의회신 해설</a>
-            <a href="qa-search.html">질의회신 검색</a>
-            <a href="seb-system.html">셉(SEB) 시스템</a>
-            <a href="consulting.html">소방 컨설팅</a>
-        </nav>
-    </header>
+    <section class="container">
+        <h1 class="page-title">
+            <a href="index.html"><img src="logo1.png" alt="FERD 로고"></a>
+            정부 질의회신 전문가 해설
+        </h1>
+        <nav class="crumb"><a href="qa-search.html">질의회신 검색</a><span>›</span><strong>질의회신 해설</strong></nav>
 
-    <section class="container wide">
-        <h1 class="section-title">정부 질의회신 전문가 해설</h1>
-        <p class="section-desc">정부 질의회신 원문에 소방 실무 전문가의 법적 근거와 실무·공학적 해설을 더했습니다.</p>
-
-        <div class="board-controls">
-            <div id="totalCount">총 <strong>{{COUNT}}</strong>건</div>
-            <div class="board-search">
-                <select id="catSelect" aria-label="분야 선택">
-                    <option value="">전체 분야</option>
-                    {{CATEGORY_OPTIONS}}
-                </select>
-                <input type="text" id="searchInput" placeholder="다중 키워드 검색 후 엔터" aria-label="검색어">
-                <button type="button" id="searchBtn">검색</button>
+        <div class="search-box">
+            <div style="position: relative; width: 100%;">
+                <input type="text" id="searchInput" placeholder="궁금하신 사항을 다중 키워드로 검색하세요">
+                <button type="button" id="searchBtn" aria-label="검색">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                </button>
             </div>
+            <p class="search-notice">* 제목·질의·회신·전문가 의견 본문까지 모두 검색합니다</p>
         </div>
-        <p class="search-notice">* 띄어쓰기로 여러 단어를 입력하면 제목·질의·회신·해설에 모두 포함된 건만 찾습니다</p>
 
-        <table class="board-table">
-            <thead>
-                <tr>
-                    <th style="width: 10%;">번호</th>
-                    <th>제목</th>
-                    <th class="cat-head" style="width: 20%;">분야</th>
-                </tr>
-            </thead>
-            <tbody id="qaRows">
+        <div class="list-head">
+            <div class="result-count" id="totalCount">총 <strong>{{COUNT}}</strong>건의 전문가 해설</div>
+            <select id="catSelect" aria-label="분야 선택">
+                <option value="">전체 분야</option>
+                {{CATEGORY_OPTIONS}}
+            </select>
+        </div>
+
+        <div class="qa-list" id="qaRows">
 {{ROWS}}
-            </tbody>
-        </table>
+        </div>
         <div class="no-result" id="emptyMsg">검색 결과가 없습니다. 다른 키워드로 검색해 보세요.</div>
         <div class="pagination" id="pagination"></div>
     </section>
+
+    <div class="banner-wrap">
+        <div class="promo-banners">
+            <a href="https://blog.naver.com/ferd1229" target="_blank" class="promo-banner-link naver-blog-link">
+                <span class="banner-title">👉 퍼드 연구소 블로그 방문</span>
+                <span class="banner-desc">소방, 피난방화 법령부터 기술정보까지, 모든 궁금한 사항을 퍼드 블로그에서 검색해 보세요!</span>
+            </a>
+            <a href="seb-system.html" class="promo-banner-link">
+                <span class="banner-title">👉 셉(SEB)시스템 알아보기</span>
+                <span class="banner-desc">App 설치 없이 문자로 끝내는 합법적인 화재수신기 무인 원격제어 솔루션</span>
+            </a>
+        </div>
+    </div>
 
     <footer>
         <div class="footer-grid">
             <div class="footer-item"><div class="footer-info"><p>COMPANY</p><p>퍼드 (FERD)</p></div></div>
             <div class="footer-item"><div class="footer-info"><p>ADDRESS</p><p>대구 수성구 청수로 15 3층</p></div></div>
-            <div class="footer-item"><div class="footer-info"><p>CONTACT(문자 가능)</p><p>0507-1353-5682</p></div></div>
+            <div class="footer-item"><div class="footer-info"><p>CONTACT</p><p>0507-1353-5682</p></div></div>
             <div class="footer-item"><div class="footer-info"><p>EMAIL</p><p>ferd@ferd.co.kr</p></div></div>
         </div>
         <div class="footer-copyright">&copy; 2021 FERD. ALL RIGHTS RESERVED.</div>
@@ -71,8 +71,8 @@
 
     <script>
         (function () {
-            var PER_PAGE = 10;
-            var rows = Array.prototype.slice.call(document.querySelectorAll('#qaRows tr'));
+            var PER_PAGE = 15;
+            var rows = Array.prototype.slice.call(document.querySelectorAll('#qaRows .qa-item'));
             var shown = rows.slice();
             var page = 1;
             var index = null;
@@ -82,9 +82,8 @@
                 if (page > pages) page = pages;
                 rows.forEach(function (r) { r.style.display = 'none'; });
                 shown.slice((page - 1) * PER_PAGE, page * PER_PAGE).forEach(function (r) { r.style.display = ''; });
-                document.getElementById('totalCount').innerHTML = '총 <strong>' + shown.length + '</strong>건';
+                document.getElementById('totalCount').innerHTML = '총 <strong>' + shown.length + '</strong>건의 전문가 해설';
                 document.getElementById('emptyMsg').style.display = shown.length ? 'none' : 'block';
-                document.querySelector('.board-table').style.display = shown.length ? '' : 'none';
 
                 var box = document.getElementById('pagination');
                 box.innerHTML = '';
@@ -110,7 +109,7 @@
                 shown = rows.filter(function (r) {
                     if (cat && r.getAttribute('data-c') !== cat) return false;
                     if (!words.length) return true;
-                    var text = (index && index[r.getAttribute('data-u')]) || r.textContent.toLowerCase();
+                    var text = (index && index[r.getAttribute('href')]) || r.textContent.toLowerCase();
                     return words.every(function (w) { return text.indexOf(w) > -1; });
                 });
                 page = 1;

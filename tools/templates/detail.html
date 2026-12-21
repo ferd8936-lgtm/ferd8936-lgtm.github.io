@@ -16,50 +16,36 @@
     <script type="application/ld+json">{{JSONLD}}</script>
 </head>
 <body>
-    <header class="main-header">
-        <a href="../index.html"><img src="../logo1.png" alt="FERD 로고"></a>
-        <input type="checkbox" id="menu-btn" style="display: none;">
-        <label for="menu-btn" class="menu-icon">&#9776;</label>
-        <nav class="header-nav">
-            <a href="../qa-board.html" class="on">질의회신 해설</a>
-            <a href="../qa-search.html">질의회신 검색</a>
-            <a href="../seb-system.html">셉(SEB) 시스템</a>
-            <a href="../consulting.html">소방 컨설팅</a>
-        </nav>
-    </header>
-
-    <main class="container">
-        <div class="crumb"><a href="../index.html">홈</a><span>›</span><a href="../qa-board.html">질의회신 해설</a><span>›</span>{{CATEGORY}}</div>
+    <section class="container">
+        <div class="page-title">
+            <a href="../index.html"><img src="../logo1.png" alt="FERD 로고"></a>
+        </div>
+        <nav class="crumb"><a href="../qa-search.html">질의회신 검색</a><span>›</span><a href="../qa-board.html">질의회신 해설</a><span>›</span><strong>{{CATEGORY}}</strong></nav>
 
         <article>
             <div class="result-card">
-                <span class="result-category">[{{CATEGORY}}]</span>{{LAW_CHIP}}
+                <span class="result-category">[{{CATEGORY}}]</span>
                 <h1 class="result-title">{{TITLE}}</h1>
-                <div class="result-text"><strong class="qa-mark">Q. 질의</strong>
-                    {{QUESTION}}
-                </div>
-                <div class="result-text answer"><strong class="qa-mark">A. 회신</strong>
-                    {{ANSWER}}
-                </div>
-                <p class="result-src">출처 : {{SOURCE}} 질의회신</p>
+                <div class="result-text"><strong>Q.</strong> {{QUESTION}}</div>
+                <div class="result-text" style="background: #f8fafc; padding: 1rem; border-radius: 8px;"><strong>A.</strong> {{ANSWER}}</div>
             </div>
 
             <section class="expert-box">
-                <span class="expert-badge">FERD EXPERT</span>
                 <h2>📌 퍼드(FERD) 전문가 의견</h2>
-                <p class="expert-by">작성 : 퍼드(FERD) 대표 · 소방 특급기술자 · 특급감리원 · 특급 소방안전관리자</p>
                 {{EXPERT}}
             </section>
 
-            <p class="notice">※ 질의회신 원문은 회신 당시의 법령을 기준으로 작성되었으며, 이후 법령 개정으로 내용이 달라질 수 있습니다. 전문가 의견은 실무 참고용이며, 개별 사안은 건축물 현황에 따라 판단이 달라질 수 있으므로 관할 소방서와 협의하시기 바랍니다.</p>
+            <p class="notice">※ 질의회신 원문은 회신 당시의 법령을 기준으로 작성되었으며, 이후 법령 개정으로 내용이 달라질 수 있습니다. 전문가 의견은 실무 참고용이며, 개별 사안은 관할 소방서와 협의하시기 바랍니다.</p>
         </article>
+    </section>
 
+    <div class="banner-wrap">
         <div class="promo-banners">
             <a href="../qa-search.html" class="promo-banner-link">
                 <span class="banner-title">👉 정부 질의회신 통합검색</span>
                 <span class="banner-desc">소방, 산업안전, 전기(KEC), 기계, 공동주택, 피난방화 관련 법령의 정부 질의회신을 다중 키워드로 검색해 보세요.</span>
             </a>
-            <a href="https://blog.naver.com/ferd1229" target="_blank" rel="noopener" class="promo-banner-link naver-blog-link">
+            <a href="https://blog.naver.com/ferd1229" target="_blank" class="promo-banner-link naver-blog-link">
                 <span class="banner-title">👉 퍼드 연구소 블로그 방문</span>
                 <span class="banner-desc">소방, 피난방화 법령부터 기술정보까지, 모든 궁금한 사항을 퍼드 블로그에서 검색해 보세요!</span>
             </a>
@@ -68,21 +54,13 @@
                 <span class="banner-desc">App 설치 없이 문자로 끝내는 합법적인 화재수신기 무인 원격제어 솔루션</span>
             </a>
         </div>
-
-        {{RELATED}}
-
-        <nav class="pager">
-            {{PREV}}
-            {{NEXT}}
-        </nav>
-        <div class="to-list"><a href="../qa-board.html">목록으로</a></div>
-    </main>
+    </div>
 
     <footer>
         <div class="footer-grid">
             <div class="footer-item"><div class="footer-info"><p>COMPANY</p><p>퍼드 (FERD)</p></div></div>
             <div class="footer-item"><div class="footer-info"><p>ADDRESS</p><p>대구 수성구 청수로 15 3층</p></div></div>
-            <div class="footer-item"><div class="footer-info"><p>CONTACT(문자 가능)</p><p>0507-1353-5682</p></div></div>
+            <div class="footer-item"><div class="footer-info"><p>CONTACT</p><p>0507-1353-5682</p></div></div>
             <div class="footer-item"><div class="footer-info"><p>EMAIL</p><p>ferd@ferd.co.kr</p></div></div>
         </div>
         <div class="footer-copyright">&copy; 2021 FERD. ALL RIGHTS RESERVED.</div>
