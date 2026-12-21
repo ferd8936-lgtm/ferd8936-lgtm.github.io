@@ -1,0 +1,50 @@
+# 홈페이지 배포 + 질의회신 해설 페이지 자동 생성
+# 저장소에 파일을 올릴 때마다 실행되어 해설 페이지를 만들고 홈페이지 전체를 배포합니다.
+# 스크립트에서 오류가 나면 배포하지 않으므로 기존 홈페이지는 그대로 유지됩니다.
+# 매일 00시 17분(한국 시간)에도 자동 실행되어, 공개일(pub)이 된 해설을 공개합니다.
+name: Build and Deploy
+
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 15 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 질의회신 해설 페이지 생성
+        run: node tools/build-qa.js
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
