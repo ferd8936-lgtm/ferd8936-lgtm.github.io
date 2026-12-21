@@ -32,7 +32,7 @@
         </div>
 
         <div class="list-head">
-            <div class="result-count" id="totalCount">총 <strong>{{COUNT}}</strong>건의 전문가 해설</div>
+            <div class="result-count" id="totalCount">총 <strong>{{COUNT}}</strong>건</div>
             <select id="catSelect" aria-label="분야 선택">
                 <option value="">전체 분야</option>
                 {{CATEGORY_OPTIONS}}
@@ -56,6 +56,10 @@
                 <span class="banner-title">👉 셉(SEB)시스템 알아보기</span>
                 <span class="banner-desc">App 설치 없이 문자로 끝내는 합법적인 화재수신기 무인 원격제어 솔루션</span>
             </a>
+            <a href="index.html" class="promo-banner-link">
+                <span class="banner-title">👉 세이프링크 알아보기</span>
+                <span class="banner-desc">QR·NFC로 현장 점검부터 기록까지, 산업안전 관리를 간편하게 하는 안전관리 플랫폼</span>
+            </a>
         </div>
     </div>
 
@@ -71,7 +75,7 @@
 
     <script>
         (function () {
-            var PER_PAGE = 15;
+            var PER_PAGE = 10;
             var rows = Array.prototype.slice.call(document.querySelectorAll('#qaRows .qa-item'));
             var shown = rows.slice();
             var page = 1;
@@ -82,7 +86,7 @@
                 if (page > pages) page = pages;
                 rows.forEach(function (r) { r.style.display = 'none'; });
                 shown.slice((page - 1) * PER_PAGE, page * PER_PAGE).forEach(function (r) { r.style.display = ''; });
-                document.getElementById('totalCount').innerHTML = '총 <strong>' + shown.length + '</strong>건의 전문가 해설';
+                document.getElementById('totalCount').innerHTML = '총 <strong>' + shown.length + '</strong>건';
                 document.getElementById('emptyMsg').style.display = shown.length ? 'none' : 'block';
 
                 var box = document.getElementById('pagination');
